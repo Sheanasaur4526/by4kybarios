@@ -10,7 +10,6 @@ com\mycompany\myostockmanagement\dao\StockMovementDAO.class
 com\mycompany\myostockmanagement\dao\UserDAO$User.class
 com\mycompany\myostockmanagement\service\ProductService.class
 com\mycompany\myostockmanagement\ui\InventoryManagerDialog$SqlAction.class
-com\mycompany\myostockmanagement\ui\NewAdjustment$3.class
 com\mycompany\myostockmanagement\ui\StockAdjustment$3.class
 com\mycompany\myostockmanagement\dao\StockAdjustmentDAO.class
 com\mycompany\myostockmanagement\dao\UserDAO.class

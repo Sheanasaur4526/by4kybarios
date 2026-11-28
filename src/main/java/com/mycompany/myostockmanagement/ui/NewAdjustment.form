@@ -147,12 +147,12 @@
                                   </Group>
                                   <EmptySpace min="-2" pref="57" max="-2" attributes="0"/>
                                   <Group type="103" groupAlignment="0" attributes="0">
-                                      <Component id="jTextField2" alignment="0" min="-2" pref="207" max="-2" attributes="0"/>
+                                      <Component id="cmbLocation" alignment="0" min="-2" pref="207" max="-2" attributes="0"/>
                                       <Component id="jLabel4" alignment="0" min="-2" pref="85" max="-2" attributes="0"/>
                                   </Group>
                                   <EmptySpace max="32767" attributes="0"/>
                                   <Group type="103" groupAlignment="0" attributes="0">
-                                      <Component id="jTextField3" min="-2" pref="207" max="-2" attributes="0"/>
+                                      <Component id="cmbReason" min="-2" pref="207" max="-2" attributes="0"/>
                                       <Component id="jLabel5" min="-2" pref="53" max="-2" attributes="0"/>
                                   </Group>
                               </Group>
@@ -185,8 +185,8 @@
                   <EmptySpace max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
                       <Component id="jTextField1" alignment="3" min="-2" pref="30" max="-2" attributes="0"/>
-                      <Component id="jTextField2" alignment="3" min="-2" pref="30" max="-2" attributes="0"/>
-                      <Component id="jTextField3" alignment="3" min="-2" pref="30" max="-2" attributes="0"/>
+                      <Component id="cmbLocation" alignment="3" min="-2" pref="30" max="-2" attributes="0"/>
+                      <Component id="cmbReason" alignment="3" min="-2" pref="30" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace type="separate" max="-2" attributes="0"/>
                   <Component id="jLabel6" min="-2" max="-2" attributes="0"/>
@@ -249,12 +249,9 @@
         </Component>
         <Component class="javax.swing.JTextField" name="jTextField1">
         </Component>
-        <Component class="javax.swing.JTextField" name="jTextField2">
+        <Component class="javax.swing.JComboBox" name="cmbLocation">
         </Component>
-        <Component class="javax.swing.JTextField" name="jTextField3">
-          <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jTextField3ActionPerformed"/>
-          </Events>
+        <Component class="javax.swing.JComboBox" name="cmbReason">
         </Component>
         <Component class="javax.swing.JLabel" name="jLabel6">
           <Properties>

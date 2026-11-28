@@ -5,11 +5,10 @@
 package com.mycompany.myostockmanagement.ui;
 
 import com.mycompany.myostockmanagement.dao.ProductDAO;
+import com.mycompany.myostockmanagement.dao.RackDAO;
 import com.mycompany.myostockmanagement.model.Adjustment;
 import com.mycompany.myostockmanagement.model.AdjustmentLine;
 import com.mycompany.myostockmanagement.service.StockAdjustmentService;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,8 +31,6 @@ public class NewAdjustment extends javax.swing.JFrame {
     private String mode = "new";
 
     private javax.swing.JTextField txtReference;
-    private javax.swing.JTextField txtLocation;
-    private javax.swing.JTextField txtReason;
     private javax.swing.JTextArea txtExplanation;
     private javax.swing.JComboBox<String> cmbProduct;
     private javax.swing.JTextField txtSystemQty;
@@ -89,8 +86,8 @@ public class NewAdjustment extends javax.swing.JFrame {
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         jTextField1 = new javax.swing.JTextField();
-        jTextField2 = new javax.swing.JTextField();
-        jTextField3 = new javax.swing.JTextField();
+        cmbLocation = new javax.swing.JComboBox<>();
+        cmbReason = new javax.swing.JComboBox<>();
         jLabel6 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTextArea1 = new javax.swing.JTextArea();
@@ -150,8 +147,6 @@ public class NewAdjustment extends javax.swing.JFrame {
         jLabel4.setText("Location");
 
         jLabel5.setText("Reason");
-
-        jTextField3.addActionListener(this::jTextField3ActionPerformed);
 
         jLabel6.setText("Explanation");
 
@@ -248,11 +243,11 @@ public class NewAdjustment extends javax.swing.JFrame {
                                     .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 253, javax.swing.GroupLayout.PREFERRED_SIZE))
                                 .addGap(57, 57, 57)
                                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 207, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(cmbLocation, javax.swing.GroupLayout.PREFERRED_SIZE, 207, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE))
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 207, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(cmbReason, javax.swing.GroupLayout.PREFERRED_SIZE, 207, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE))))
                         .addGap(20, 20, 20))))
             .addComponent(jSeparator1)
@@ -276,8 +271,8 @@ public class NewAdjustment extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(cmbLocation, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cmbReason, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(jLabel6)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -334,8 +329,6 @@ public class NewAdjustment extends javax.swing.JFrame {
 
     private void bindAliases() {
         txtReference = jTextField1;
-        txtLocation = jTextField2;
-        txtReason = jTextField3;
         txtExplanation = jTextArea1;
         cmbProduct = jComboBox1;
         txtSystemQty = jTextField4;
@@ -356,8 +349,6 @@ public class NewAdjustment extends javax.swing.JFrame {
         txtReference.setEditable(false);
         txtSystemQty.setEditable(false);
         txtVariance.setEditable(false);
-        txtLocation.setToolTipText("Rack code, e.g. A-01-2");
-        txtReason.setToolTipText("Count discrepancy, Damaged goods, Loss or Found stock");
 
         tblLines.setModel(new DefaultTableModel(
             new Object[]{"PRODUCT", "SYSTEM QTY", "COUNTED QTY", "VARIANCE"}, 0) {
@@ -365,23 +356,26 @@ public class NewAdjustment extends javax.swing.JFrame {
         });
         tblLines.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         cmbProduct.setModel(new DefaultComboBoxModel<>());
+        cmbLocation.setModel(new DefaultComboBoxModel<>());
+        cmbReason.setModel(new DefaultComboBoxModel<>());
         try {
             for (ProductDAO.Product product : new ProductDAO().findAll()) {
                 products.add(product);
                 cmbProduct.addItem(product.name());
             }
+            for (RackDAO.Rack rack : new RackDAO().findActive()) {
+                if ("Active".equalsIgnoreCase(rack.status())) cmbLocation.addItem(rack.code());
+            }
         } catch (SQLException ex) {
             error(ex);
         }
+        for (String reason : StockAdjustmentService.REASONS) cmbReason.addItem(reason);
         refreshNetVariance();
     }
 
     private void wireEvents() {
         cmbProduct.addActionListener(e -> refreshSystemQty());
-        txtLocation.addActionListener(e -> refreshSystemQty());
-        txtLocation.addFocusListener(new FocusAdapter() {
-            @Override public void focusLost(FocusEvent e) { refreshSystemQty(); }
-        });
+        cmbLocation.addActionListener(e -> refreshSystemQty());
         txtCountedQty.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { refreshVariance(); }
             @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { refreshVariance(); }
@@ -395,12 +389,12 @@ public class NewAdjustment extends javax.swing.JFrame {
     }
 
     private void refreshSystemQty() {
-        if (cmbProduct.getSelectedIndex() < 0 || txtLocation == null) {
+        if (cmbProduct.getSelectedIndex() < 0 || cmbLocation.getSelectedItem() == null) {
             txtSystemQty.setText("");
             txtVariance.setText("");
             return;
         }
-        String rack = txtLocation.getText().trim();
+        String rack = cmbLocation.getSelectedItem().toString().trim();
         if (rack.isEmpty()) {
             txtSystemQty.setText("");
             txtVariance.setText("");
@@ -433,7 +427,7 @@ public class NewAdjustment extends javax.swing.JFrame {
 
     private void addLine() throws Exception {
         if (cmbProduct.getSelectedIndex() < 0) throw new IllegalArgumentException("Select a product.");
-        if (txtLocation.getText().trim().isEmpty()) throw new IllegalArgumentException("Rack location is required.");
+        String rackCode = selectedLocation();
         int index = cmbProduct.getSelectedIndex();
         if (index < 0 || index >= products.size()) throw new IllegalArgumentException("Select a product.");
         ProductDAO.Product product = products.get(index);
@@ -442,7 +436,7 @@ public class NewAdjustment extends javax.swing.JFrame {
         }
         int system;
         try {
-            system = service.systemQty(product.id(), txtLocation.getText());
+            system = service.systemQty(product.id(), rackCode);
         } catch (SQLException ex) {
             throw ex;
         }
@@ -461,7 +455,7 @@ public class NewAdjustment extends javax.swing.JFrame {
             line.variance() > 0 ? "+" + line.variance() : String.valueOf(line.variance())
         });
         txtCountedQty.setText("");
-        txtLocation.setEditable(false);
+        cmbLocation.setEnabled(false);
         refreshNetVariance();
     }
 
@@ -474,7 +468,7 @@ public class NewAdjustment extends javax.swing.JFrame {
         row = tblLines.convertRowIndexToModel(row);
         adjustmentLines.remove(row);
         ((DefaultTableModel) tblLines.getModel()).removeRow(row);
-        if (adjustmentLines.isEmpty()) txtLocation.setEditable(true);
+        cmbLocation.setEnabled(isEditableMode() && adjustmentLines.isEmpty());
         refreshNetVariance();
     }
 
@@ -489,8 +483,8 @@ public class NewAdjustment extends javax.swing.JFrame {
             Adjustment adjustment = service.find(reference);
             adjustmentId = adjustment.id();
             txtReference.setText(adjustment.referenceNo());
-            txtLocation.setText(adjustment.rackCode());
-            txtReason.setText(adjustment.reason());
+            cmbLocation.setSelectedItem(adjustment.rackCode());
+            cmbReason.setSelectedItem(adjustment.reason());
             txtExplanation.setText(adjustment.explanation());
             lblTitle.setText("Adjustment " + adjustment.referenceNo());
             lblSubtitle.setText("Status: " + adjustment.status()
@@ -506,22 +500,20 @@ public class NewAdjustment extends javax.swing.JFrame {
                 });
             }
             mode = adjustment.status();
-            txtLocation.setEditable(false);
             configureButtons();
             refreshNetVariance();
         });
     }
 
     private void configureButtons() {
-        boolean editable = "new".equals(mode) || "Draft".equals(mode);
-        txtLocation.setEditable(editable);
-        txtReason.setEditable(editable);
+        boolean editable = isEditableMode();
         txtExplanation.setEditable(editable);
+        cmbLocation.setEnabled(editable && adjustmentLines.isEmpty());
+        cmbReason.setEnabled(editable);
         cmbProduct.setEnabled(editable);
         btnAddLine.setEnabled(editable);
         btnRemoveLine.setEnabled(editable);
         txtCountedQty.setEditable(editable);
-        txtLocation.setEditable(editable && adjustmentLines.isEmpty());
         btnCancel.setText("new".equals(mode) || "Draft".equals(mode) ? "Cancel" : "Close");
 
         if ("new".equals(mode) || "Draft".equals(mode)) {
@@ -529,7 +521,6 @@ public class NewAdjustment extends javax.swing.JFrame {
             btnRight.setVisible(true);
             btnLeft.setText("Save Draft");
             btnRight.setText("Submit for Approval");
-            if ("Draft".equals(mode) && adjustmentLines.isEmpty()) txtLocation.setEditable(true);
         } else if ("Pending Approval".equals(mode)) {
             btnLeft.setText("Reject");
             btnRight.setText("Approve");
@@ -543,6 +534,23 @@ public class NewAdjustment extends javax.swing.JFrame {
             btnLeft.setVisible(false);
             btnRight.setVisible(false);
         }
+    }
+
+    private boolean isEditableMode() {
+        return "new".equals(mode) || "Draft".equals(mode);
+    }
+
+    private String selectedLocation() {
+        Object location = cmbLocation.getSelectedItem();
+        if (location == null || location.toString().isBlank()) {
+            throw new IllegalArgumentException("Rack location is required.");
+        }
+        return location.toString().trim();
+    }
+
+    private String selectedReason() {
+        Object reason = cmbReason.getSelectedItem();
+        return reason == null ? "" : reason.toString();
     }
 
     private boolean supervisor;
@@ -595,8 +603,8 @@ public class NewAdjustment extends javax.swing.JFrame {
 
     private void saveDraft(boolean submit) {
         run(() -> {
-            adjustmentId = service.saveDraft(adjustmentId, txtLocation.getText(),
-                txtReason.getText(), txtExplanation.getText(), employeeId, adjustmentLines);
+            adjustmentId = service.saveDraft(adjustmentId, selectedLocation(),
+                selectedReason(), txtExplanation.getText(), employeeId, adjustmentLines);
             if (submit) {
                 service.submit(adjustmentId);
                 JOptionPane.showMessageDialog(this, "Submitted for approval.", "Adjustment",
@@ -623,10 +631,6 @@ public class NewAdjustment extends javax.swing.JFrame {
 
     @FunctionalInterface
     private interface SqlAction { void run() throws Exception; }
-
-    private void jTextField3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField3ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField3ActionPerformed
 
     private void jTextField6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField6ActionPerformed
         // TODO add your handling code here:
@@ -678,14 +682,14 @@ public class NewAdjustment extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JComboBox<String> cmbLocation;
+    private javax.swing.JComboBox<String> cmbReason;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JSeparator jSeparator1;
     private javax.swing.JTable jTable1;
     private javax.swing.JTextArea jTextArea1;
     private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
     private javax.swing.JTextField jTextField4;
     private javax.swing.JTextField jTextField5;
     private javax.swing.JTextField jTextField6;
