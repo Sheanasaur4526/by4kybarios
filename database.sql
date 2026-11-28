@@ -18,38 +18,6 @@ USE myo_hardware;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Table structure for table `inventory`
---
-
-DROP TABLE IF EXISTS `inventory`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `inventory` (
-  `inventory_id` int(11) NOT NULL AUTO_INCREMENT,
-  `product_id` int(11) NOT NULL,
-  `rack_id` int(11) NOT NULL,
-  `quantity` int(11) NOT NULL DEFAULT 0,
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  PRIMARY KEY (`inventory_id`),
-  UNIQUE KEY `uq_product_rack` (`product_id`,`rack_id`),
-  KEY `fk_inventory_rack` (`rack_id`),
-  CONSTRAINT `fk_inventory_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`),
-  CONSTRAINT `fk_inventory_rack` FOREIGN KEY (`rack_id`) REFERENCES `racks` (`rack_id`),
-  CONSTRAINT `chk_inventory_quantity` CHECK (`quantity` >= 0)
-) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `inventory`
---
-
-LOCK TABLES `inventory` WRITE;
-/*!40000 ALTER TABLE `inventory` DISABLE KEYS */;
-INSERT INTO `inventory` VALUES (1,3,1,5,'2026-10-21 19:55:00'),(2,4,4,20,'2026-10-22 04:06:17'),(3,1,33,50,'2026-10-22 04:03:01'),(4,2,1,17,'2026-10-22 04:36:10'),(5,5,31,18,'2026-10-22 04:05:46'),(7,3,2,20,'2026-10-22 04:06:16'),(12,10,1,15,'2026-10-27 04:14:39'),(19,1,2,3,'2026-10-27 04:16:57');
-/*!40000 ALTER TABLE `inventory` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `products`
 --
 
@@ -116,6 +84,69 @@ INSERT INTO `racks` VALUES (1,'A-01-1','A','Rack A01 - Shelf 1',NULL,'Active','2
 UNLOCK TABLES;
 
 --
+-- Table structure for table `users`
+--
+
+DROP TABLE IF EXISTS `users`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `users` (
+  `user_id` int(11) NOT NULL AUTO_INCREMENT,
+  `employee_id` varchar(20) NOT NULL,
+  `username` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `f_name` varchar(100) NOT NULL,
+  `role` enum('Admin','Employee') DEFAULT 'Employee',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`user_id`),
+  UNIQUE KEY `employee_id` (`employee_id`),
+  UNIQUE KEY `username` (`username`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `users`
+--
+
+LOCK TABLES `users` WRITE;
+/*!40000 ALTER TABLE `users` DISABLE KEYS */;
+INSERT INTO `users` VALUES (1,'ADM-001','admin','admin123','Angelee Tabia','Admin','2026-10-21 14:50:56'),(2,'EMP-001','employee1','emp123','Dayniel Baitan','Employee','2026-10-21 14:50:56'),(3,'EMP-002','employee2','emp123','Emmarie Salabia','Employee','2026-10-21 14:50:56'),(4,'EMP-003','employee3','emp123','Adrian Mallorca','Employee','2026-10-21 14:50:56');
+INSERT INTO `users` VALUES (5,'ADM-002','admin2','admin123','Second Admin','Admin','2026-11-28 21:17:18');
+/*!40000 ALTER TABLE `users` ENABLE KEYS */;
+UNLOCK TABLES;
+--
+-- Table structure for table `inventory`
+--
+
+DROP TABLE IF EXISTS `inventory`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `inventory` (
+  `inventory_id` int(11) NOT NULL AUTO_INCREMENT,
+  `product_id` int(11) NOT NULL,
+  `rack_id` int(11) NOT NULL,
+  `quantity` int(11) NOT NULL DEFAULT 0,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`inventory_id`),
+  UNIQUE KEY `uq_product_rack` (`product_id`,`rack_id`),
+  KEY `fk_inventory_rack` (`rack_id`),
+  CONSTRAINT `fk_inventory_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`),
+  CONSTRAINT `fk_inventory_rack` FOREIGN KEY (`rack_id`) REFERENCES `racks` (`rack_id`),
+  CONSTRAINT `chk_inventory_quantity` CHECK (`quantity` >= 0)
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `inventory`
+--
+
+LOCK TABLES `inventory` WRITE;
+/*!40000 ALTER TABLE `inventory` DISABLE KEYS */;
+INSERT INTO `inventory` VALUES (1,3,1,5,'2026-10-21 19:55:00'),(2,4,4,20,'2026-10-22 04:06:17'),(3,1,33,50,'2026-10-22 04:03:01'),(4,2,1,17,'2026-10-22 04:36:10'),(5,5,31,18,'2026-10-22 04:05:46'),(7,3,2,20,'2026-10-22 04:06:16'),(12,10,1,15,'2026-10-27 04:14:39'),(19,1,2,3,'2026-10-27 04:16:57');
+/*!40000 ALTER TABLE `inventory` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `stock_movements`
 --
 
@@ -153,36 +184,6 @@ INSERT INTO `stock_movements` VALUES (1,1,3,1,'IN',10,'SI-0001','Initial stock r
 /*!40000 ALTER TABLE `stock_movements` ENABLE KEYS */;
 UNLOCK TABLES;
 
---
--- Table structure for table `users`
---
-
-DROP TABLE IF EXISTS `users`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `users` (
-  `user_id` int(11) NOT NULL AUTO_INCREMENT,
-  `employee_id` varchar(20) NOT NULL,
-  `username` varchar(50) NOT NULL,
-  `password` varchar(255) NOT NULL,
-  `f_name` varchar(100) NOT NULL,
-  `role` enum('Admin','Employee') DEFAULT 'Employee',
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`user_id`),
-  UNIQUE KEY `employee_id` (`employee_id`),
-  UNIQUE KEY `username` (`username`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `users`
---
-
-LOCK TABLES `users` WRITE;
-/*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'ADM-001','admin','admin123','Angelee Tabia','Admin','2026-10-21 14:50:56'),(2,'EMP-001','employee1','emp123','Dayniel Baitan','Employee','2026-10-21 14:50:56'),(3,'EMP-002','employee2','emp123','Emmarie Salabia','Employee','2026-10-21 14:50:56'),(4,'EMP-003','employee3','emp123','Adrian Mallorca','Employee','2026-10-21 14:50:56');
-/*!40000 ALTER TABLE `users` ENABLE KEYS */;
-UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
