@@ -20,9 +20,9 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author Juswa
  */
-public class NewAdjustment extends javax.swing.JFrame {
+public class NewAdjustmentFrame extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(NewAdjustment.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(NewAdjustmentFrame.class.getName());
     private final StockAdjustmentService service = new StockAdjustmentService();
     private final String employeeId;
     private final List<ProductDAO.Product> products = new ArrayList<>();
@@ -46,11 +46,11 @@ public class NewAdjustment extends javax.swing.JFrame {
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblSubtitle;
 
-    public NewAdjustment() {
+    public NewAdjustmentFrame() {
         this("EMP-001", null);
     }
 
-    public NewAdjustment(String employeeId, String reference) {
+    public NewAdjustmentFrame(String employeeId, String reference) {
         this.employeeId = employeeId == null ? "" : employeeId;
         adjustmentId = 0;
         initComponents();
@@ -658,7 +658,7 @@ public class NewAdjustment extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new NewAdjustment().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new NewAdjustmentFrame().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

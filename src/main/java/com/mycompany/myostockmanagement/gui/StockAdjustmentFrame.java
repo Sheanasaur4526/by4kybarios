@@ -19,22 +19,22 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author Juswa
  */
-public class StockAdjustment extends javax.swing.JFrame {
+public class StockAdjustmentFrame extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(StockAdjustment.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(StockAdjustmentFrame.class.getName());
     private final StockAdjustmentService service = new StockAdjustmentService();
     private final String fullName;
     private final String role;
     private final String employeeId;
 
     /**
-     * Creates new form StockAdjustment
+     * Creates new form StockAdjustmentFrame
      */
-    public StockAdjustment() {
+    public StockAdjustmentFrame() {
         this("Test User", "Admin", "ADM-001");
     }
 
-    public StockAdjustment(String fullName, String role, String employeeId) {
+    public StockAdjustmentFrame(String fullName, String role, String employeeId) {
         this.fullName = fullName == null ? "User" : fullName;
         this.role = role == null ? "User" : role;
         this.employeeId = employeeId == null ? "" : employeeId;
@@ -534,7 +534,7 @@ public class StockAdjustment extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void openForm(String reference) {
-        NewAdjustment form = new NewAdjustment(employeeId, reference);
+        NewAdjustmentFrame form = new NewAdjustmentFrame(employeeId, reference);
         setEnabled(false);
         form.addWindowListener(new WindowAdapter() {
             @Override public void windowClosed(WindowEvent e) {
@@ -598,7 +598,7 @@ public class StockAdjustment extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new StockAdjustment().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new StockAdjustmentFrame().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
