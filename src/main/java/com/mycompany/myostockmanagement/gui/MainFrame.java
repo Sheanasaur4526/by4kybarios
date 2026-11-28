@@ -5,6 +5,8 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 
@@ -18,6 +20,8 @@ import javax.swing.table.DefaultTableModel;
 public class MainFrame extends javax.swing.JFrame {
 
     private Timer clockTimer;
+    private final String fullName;
+    private final String role;
     private String currentEmployeeId = "";
 
     private static final java.util.logging.Logger logger =
@@ -27,6 +31,9 @@ public class MainFrame extends javax.swing.JFrame {
     public MainFrame(String f_name, String role, String employee_id) {
 
         initComponents();
+
+        this.fullName = f_name == null || f_name.trim().isEmpty() ? "User" : f_name;
+        this.role = role == null ? "User" : role;
 
         // Display the signed-in user's information
         lblUsername.setText(
@@ -572,8 +579,17 @@ public class MainFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnstockoutActionPerformed
 
+    // Entry point for Stock Adjustment: new StockAdjustmentFrame(fullName, role, employeeId).setVisible(true)
     private void btnadjustmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnadjustmentActionPerformed
-        // TODO add your handling code here:
+        StockAdjustmentFrame frame = new StockAdjustmentFrame(fullName, role, currentEmployeeId);
+        frame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                loadRestockingData();
+                loadLatestMovements();
+            }
+        });
+        frame.setVisible(true);
     }//GEN-LAST:event_btnadjustmentActionPerformed
 
     public static void main(String args[]) {

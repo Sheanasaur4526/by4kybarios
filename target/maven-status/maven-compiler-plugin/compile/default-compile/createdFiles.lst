@@ -16,6 +16,7 @@ com\mycompany\myostockmanagement\gui\LoginFrame.class
 com\mycompany\myostockmanagement\app\MyoStockManagement.class
 com\mycompany\myostockmanagement\dao\StockAdjustmentDAO.class
 com\mycompany\myostockmanagement\dao\UserDAO.class
+com\mycompany\myostockmanagement\gui\MainFrame$3.class
 com\mycompany\myostockmanagement\gui\MainFrame$2.class
 com\mycompany\myostockmanagement\gui\StockMovementDialog.class
 com\mycompany\myostockmanagement\gui\InventoryManagerDialog.class
