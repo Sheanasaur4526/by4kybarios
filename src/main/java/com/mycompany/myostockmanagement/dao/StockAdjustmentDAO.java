@@ -1,6 +1,6 @@
 package com.mycompany.myostockmanagement.dao;
 
-import com.mycompany.myostockmanagement.DBConnection;
+import com.mycompany.myostockmanagement.db.DBConnection;
 import com.mycompany.myostockmanagement.model.Adjustment;
 import com.mycompany.myostockmanagement.model.AdjustmentLine;
 

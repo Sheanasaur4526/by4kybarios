@@ -1,6 +1,6 @@
 package com.mycompany.myostockmanagement.service;
 
-import com.mycompany.myostockmanagement.DBConnection;
+import com.mycompany.myostockmanagement.db.DBConnection;
 import com.mycompany.myostockmanagement.dao.RackDAO;
 import java.sql.*;
 
