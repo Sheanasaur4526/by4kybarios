@@ -116,7 +116,7 @@ public class MainFrame extends javax.swing.JFrame {
         btndashboard = new javax.swing.JButton();
         btnPRODUCTS = new javax.swing.JButton();
         btnSUPPLIERS = new javax.swing.JButton();
-        btnledger = new javax.swing.JButton();
+        btnREPORTS = new javax.swing.JButton();
         btnusers = new javax.swing.JButton();
         btnSignout = new javax.swing.JButton();
         lblTitle1 = new javax.swing.JLabel();
@@ -127,10 +127,10 @@ public class MainFrame extends javax.swing.JFrame {
         clock = new javax.swing.JLabel();
         lblSignedinas = new javax.swing.JLabel();
         lblUsername = new javax.swing.JLabel();
-        btnadjustment = new javax.swing.JButton();
+        btnstockdjustment = new javax.swing.JButton();
         btngoodsreceiving = new javax.swing.JButton();
         btnstockissuance = new javax.swing.JButton();
-        btnadjustment3 = new javax.swing.JButton();
+        btnastocktransfer = new javax.swing.JButton();
         lblSubtitle1 = new javax.swing.JLabel();
         lblSubtitle3 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -171,8 +171,8 @@ public class MainFrame extends javax.swing.JFrame {
         btnSUPPLIERS.setText("SUPPLIERS");
         btnSUPPLIERS.addActionListener(this::btnSUPPLIERSActionPerformed);
 
-        btnledger.setText("REPORTS");
-        btnledger.addActionListener(this::btnledgerActionPerformed);
+        btnREPORTS.setText("REPORTS");
+        btnREPORTS.addActionListener(this::btnREPORTSActionPerformed);
 
         btnusers.setText("USERS");
         btnusers.addActionListener(this::btnusersActionPerformed);
@@ -223,8 +223,8 @@ public class MainFrame extends javax.swing.JFrame {
 
         lblUsername.setText("name");
 
-        btnadjustment.setText("STOCK ADJUSTMENT");
-        btnadjustment.addActionListener(this::btnadjustmentActionPerformed);
+        btnstockdjustment.setText("STOCK ADJUSTMENT");
+        btnstockdjustment.addActionListener(this::btnstockdjustmentActionPerformed);
 
         btngoodsreceiving.setText("GOODS RECEIVING");
         btngoodsreceiving.addActionListener(this::btngoodsreceivingActionPerformed);
@@ -232,8 +232,8 @@ public class MainFrame extends javax.swing.JFrame {
         btnstockissuance.setText("STOCK ISSUANCE");
         btnstockissuance.addActionListener(this::btnstockissuanceActionPerformed);
 
-        btnadjustment3.setText("STOCK TRANSFER");
-        btnadjustment3.addActionListener(this::btnadjustment3ActionPerformed);
+        btnastocktransfer.setText("STOCK TRANSFER");
+        btnastocktransfer.addActionListener(this::btnastocktransferActionPerformed);
 
         lblSubtitle1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblSubtitle1.setText("Overview");
@@ -278,9 +278,9 @@ public class MainFrame extends javax.swing.JFrame {
                             .addGroup(sidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                 .addComponent(datetimePanel, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE)
                                 .addComponent(btnusers, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnadjustment3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnadjustment, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnledger, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnastocktransfer, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnstockdjustment, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnREPORTS, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(btnSUPPLIERS, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(btnPRODUCTS, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(btndashboard, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -320,18 +320,18 @@ public class MainFrame extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnstockissuance, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnadjustment3, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnastocktransfer, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnadjustment, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnstockdjustment, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(lblSubtitle5)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnledger, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnREPORTS, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(lblSubtitle4)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnusers, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 50, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 56, Short.MAX_VALUE)
                         .addComponent(datetimePanel, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(lblSignedinas)
@@ -530,10 +530,8 @@ public class MainFrame extends javax.swing.JFrame {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(sidebarPanel, javax.swing.GroupLayout.DEFAULT_SIZE, 820, Short.MAX_VALUE)
-                .addContainerGap())
             .addComponent(contentPanel, javax.swing.GroupLayout.DEFAULT_SIZE, 826, Short.MAX_VALUE)
+            .addComponent(sidebarPanel, javax.swing.GroupLayout.DEFAULT_SIZE, 826, Short.MAX_VALUE)
         );
 
         pack();
@@ -544,19 +542,13 @@ public class MainFrame extends javax.swing.JFrame {
             loadRestockingData();
             loadLatestMovements();
         });
-        btnPRODUCTS.addActionListener(e -> new InventoryManagerDialog(this, currentEmployeeId).setVisible(true));
-        btnstockin.addActionListener(e -> openStockMovement("IN"));
-        btnstockout.addActionListener(e -> openStockMovement("OUT"));
-        btnusers.addActionListener(e -> new UserManagerDialog(this).setVisible(true));
+        btnPRODUCTS.addActionListener(e -> showLedger());
         btnSUPPLIERS.addActionListener(e -> showRackMap());
-        btnledger.addActionListener(e -> showLedger());
+        btnREPORTS.addActionListener(e -> showLedger());
     }
 
     private void openStockMovement(String type) {
-        StockMovementDialog dialog = new StockMovementDialog(this, type, currentEmployeeId);
-        dialog.setVisible(true);
-        loadRestockingData();
-        loadLatestMovements();
+        
     }
 
      private void showTableDialog(String title, javax.swing.JTable table) {
@@ -640,12 +632,12 @@ public class MainFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnusersActionPerformed
 
-    private void btnledgerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnledgerActionPerformed
+    private void btnREPORTSActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnREPORTSActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_btnledgerActionPerformed
+    }//GEN-LAST:event_btnREPORTSActionPerformed
 
     // Entry point for Stock Adjustment: new StockAdjustmentFrame(fullName, role, employeeId).setVisible(true)
-    private void btnadjustmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnadjustmentActionPerformed
+    private void btnstockdjustmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnstockdjustmentActionPerformed
         StockAdjustmentFrame frame = new StockAdjustmentFrame(fullName, role, currentEmployeeId);
         frame.addWindowListener(new WindowAdapter() {
             @Override
@@ -655,7 +647,7 @@ public class MainFrame extends javax.swing.JFrame {
             }
         });
         frame.setVisible(true);
-    }//GEN-LAST:event_btnadjustmentActionPerformed
+    }//GEN-LAST:event_btnstockdjustmentActionPerformed
 
     private void btngoodsreceivingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btngoodsreceivingActionPerformed
         // TODO add your handling code here:
@@ -665,9 +657,9 @@ public class MainFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnstockissuanceActionPerformed
 
-    private void btnadjustment3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnadjustment3ActionPerformed
+    private void btnastocktransferActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnastocktransferActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_btnadjustment3ActionPerformed
+    }//GEN-LAST:event_btnastocktransferActionPerformed
 
     private void btnSUPPLIERSActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSUPPLIERSActionPerformed
         // TODO add your handling code here:
@@ -687,15 +679,15 @@ public class MainFrame extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnPRODUCTS;
+    private javax.swing.JButton btnREPORTS;
     private javax.swing.JButton btnSUPPLIERS;
     private javax.swing.JButton btnSignout;
     private javax.swing.JButton btnStockIn1;
     private javax.swing.JButton btnStockOut;
-    private javax.swing.JButton btnadjustment;
-    private javax.swing.JButton btnadjustment3;
+    private javax.swing.JButton btnastocktransfer;
     private javax.swing.JButton btndashboard;
     private javax.swing.JButton btngoodsreceiving;
-    private javax.swing.JButton btnledger;
+    private javax.swing.JButton btnstockdjustment;
     private javax.swing.JButton btnstockissuance;
     private javax.swing.JButton btnusers;
     private javax.swing.JLabel clock;

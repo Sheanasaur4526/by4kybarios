@@ -25,8 +25,8 @@
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" alignment="0" attributes="0">
               <EmptySpace max="-2" attributes="0"/>
-              <Component id="sidebarPanel4" min="-2" pref="230" max="-2" attributes="0"/>
-              <EmptySpace max="-2" attributes="0"/>
+              <Component id="sidebarPanel5" min="-2" pref="230" max="-2" attributes="0"/>
+              <EmptySpace type="unrelated" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
                   <Component id="newadjustmentpanel" min="-2" max="-2" attributes="0"/>
                   <Component id="jPanel1" min="-2" max="-2" attributes="0"/>
@@ -42,10 +42,7 @@
               <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
               <Component id="newadjustmentpanel" max="32767" attributes="0"/>
           </Group>
-          <Group type="102" attributes="0">
-              <Component id="sidebarPanel4" max="32767" attributes="0"/>
-              <EmptySpace max="-2" attributes="0"/>
-          </Group>
+          <Component id="sidebarPanel5" max="32767" attributes="0"/>
       </Group>
     </DimensionLayout>
   </Layout>
@@ -426,7 +423,7 @@
         </Component>
       </SubComponents>
     </Container>
-    <Container class="javax.swing.JPanel" name="sidebarPanel4">
+    <Container class="javax.swing.JPanel" name="sidebarPanel5">
       <Properties>
         <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="ff" green="99" red="33" type="rgb"/>
@@ -442,24 +439,24 @@
               <Group type="102" alignment="0" attributes="0">
                   <EmptySpace max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="lblTitle5" alignment="0" min="-2" pref="281" max="-2" attributes="0"/>
+                      <Component id="lblTitle6" alignment="0" min="-2" pref="281" max="-2" attributes="0"/>
                       <Component id="lblSubtitle1" alignment="0" min="-2" max="-2" attributes="0"/>
                       <Component id="lblSubtitle3" alignment="0" min="-2" max="-2" attributes="0"/>
                       <Group type="102" alignment="0" attributes="0">
                           <Group type="103" groupAlignment="0" attributes="0">
                               <Group type="103" alignment="0" groupAlignment="0" max="-2" attributes="0">
-                                  <Component id="datetimePanel4" alignment="0" pref="220" max="32767" attributes="0"/>
-                                  <Component id="btnusers4" alignment="0" max="32767" attributes="0"/>
-                                  <Component id="btnadjustment3" alignment="0" max="32767" attributes="0"/>
-                                  <Component id="btnadjustment" alignment="0" max="32767" attributes="0"/>
-                                  <Component id="btnledger4" alignment="0" max="32767" attributes="0"/>
+                                  <Component id="datetimePanel5" alignment="0" pref="220" max="32767" attributes="0"/>
+                                  <Component id="btnusers5" alignment="0" max="32767" attributes="0"/>
+                                  <Component id="btnastocktransfer" alignment="0" max="32767" attributes="0"/>
+                                  <Component id="btnstockdjustment" alignment="0" max="32767" attributes="0"/>
+                                  <Component id="btnREPORTS" alignment="0" max="32767" attributes="0"/>
                                   <Component id="btnSUPPLIERS" alignment="0" max="32767" attributes="0"/>
                                   <Component id="btnPRODUCTS" alignment="0" max="32767" attributes="0"/>
-                                  <Component id="btndashboard4" alignment="0" max="32767" attributes="0"/>
+                                  <Component id="btndashboard5" alignment="0" max="32767" attributes="0"/>
                                   <Component id="btnstockissuance" alignment="1" max="32767" attributes="0"/>
                                   <Component id="btngoodsreceiving" alignment="0" max="32767" attributes="0"/>
                               </Group>
-                              <Component id="btnSignout4" alignment="0" min="-2" pref="220" max="-2" attributes="0"/>
+                              <Component id="btnSignout5" alignment="0" min="-2" pref="220" max="-2" attributes="0"/>
                               <Component id="lblSignedinas" alignment="0" min="-2" pref="108" max="-2" attributes="0"/>
                               <Component id="lblUsername" alignment="0" min="-2" pref="208" max="-2" attributes="0"/>
                               <Component id="lblSubtitle4" alignment="0" min="-2" max="-2" attributes="0"/>
@@ -467,7 +464,7 @@
                               <Component id="lblSubtitle6" alignment="0" min="-2" max="-2" attributes="0"/>
                           </Group>
                           <EmptySpace type="separate" max="-2" attributes="0"/>
-                          <Component id="jScrollPane3" min="-2" pref="601" max="-2" attributes="0"/>
+                          <Component id="jScrollPane4" min="-2" pref="601" max="-2" attributes="0"/>
                       </Group>
                   </Group>
                   <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
@@ -478,11 +475,11 @@
           <Group type="103" groupAlignment="0" attributes="0">
               <Group type="102" alignment="0" attributes="0">
                   <EmptySpace min="-2" pref="5" max="-2" attributes="0"/>
-                  <Component id="lblTitle5" min="-2" max="-2" attributes="0"/>
+                  <Component id="lblTitle6" min="-2" max="-2" attributes="0"/>
                   <EmptySpace max="-2" attributes="0"/>
                   <Component id="lblSubtitle1" min="-2" max="-2" attributes="0"/>
                   <EmptySpace max="-2" attributes="0"/>
-                  <Component id="btndashboard4" min="-2" pref="35" max="-2" attributes="0"/>
+                  <Component id="btndashboard5" min="-2" pref="35" max="-2" attributes="0"/>
                   <EmptySpace max="-2" attributes="0"/>
                   <Component id="lblSubtitle3" min="-2" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
@@ -498,30 +495,30 @@
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="btnstockissuance" min="-2" pref="37" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
-                          <Component id="btnadjustment3" min="-2" pref="37" max="-2" attributes="0"/>
+                          <Component id="btnastocktransfer" min="-2" pref="37" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
-                          <Component id="btnadjustment" min="-2" pref="37" max="-2" attributes="0"/>
+                          <Component id="btnstockdjustment" min="-2" pref="37" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="lblSubtitle5" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
-                          <Component id="btnledger4" min="-2" pref="35" max="-2" attributes="0"/>
+                          <Component id="btnREPORTS" min="-2" pref="35" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="lblSubtitle4" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
-                          <Component id="btnusers4" min="-2" pref="35" max="-2" attributes="0"/>
-                          <EmptySpace pref="7" max="32767" attributes="0"/>
-                          <Component id="datetimePanel4" min="-2" pref="99" max="-2" attributes="0"/>
+                          <Component id="btnusers5" min="-2" pref="35" max="-2" attributes="0"/>
+                          <EmptySpace max="32767" attributes="0"/>
+                          <Component id="datetimePanel5" min="-2" pref="99" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="lblSignedinas" min="-2" max="-2" attributes="0"/>
                           <EmptySpace min="-2" pref="34" max="-2" attributes="0"/>
                           <Component id="lblUsername" min="-2" pref="18" max="-2" attributes="0"/>
                           <EmptySpace min="-2" pref="24" max="-2" attributes="0"/>
-                          <Component id="btnSignout4" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnSignout5" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                       </Group>
                       <Group type="102" alignment="1" attributes="0">
                           <EmptySpace max="-2" attributes="0"/>
-                          <Component id="jScrollPane3" max="32767" attributes="0"/>
+                          <Component id="jScrollPane4" max="32767" attributes="0"/>
                           <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
                       </Group>
                   </Group>
@@ -530,7 +527,7 @@
         </DimensionLayout>
       </Layout>
       <SubComponents>
-        <Component class="javax.swing.JButton" name="btndashboard4">
+        <Component class="javax.swing.JButton" name="btndashboard5">
           <Properties>
             <Property name="text" type="java.lang.String" value="DASHBOARD"/>
             <Property name="focusPainted" type="boolean" value="false"/>
@@ -555,31 +552,31 @@
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSUPPLIERSActionPerformed"/>
           </Events>
         </Component>
-        <Component class="javax.swing.JButton" name="btnledger4">
+        <Component class="javax.swing.JButton" name="btnREPORTS">
           <Properties>
             <Property name="text" type="java.lang.String" value="REPORTS"/>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnledger4ActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnREPORTSActionPerformed"/>
           </Events>
         </Component>
-        <Component class="javax.swing.JButton" name="btnusers4">
+        <Component class="javax.swing.JButton" name="btnusers5">
           <Properties>
             <Property name="text" type="java.lang.String" value="USERS"/>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnusers4ActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnusers5ActionPerformed"/>
           </Events>
         </Component>
-        <Component class="javax.swing.JButton" name="btnSignout4">
+        <Component class="javax.swing.JButton" name="btnSignout5">
           <Properties>
             <Property name="text" type="java.lang.String" value="SIGN OUT"/>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSignout4ActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSignout5ActionPerformed"/>
           </Events>
         </Component>
-        <Component class="javax.swing.JLabel" name="lblTitle5">
+        <Component class="javax.swing.JLabel" name="lblTitle6">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="24" style="1"/>
@@ -590,7 +587,7 @@
             </Property>
           </Properties>
         </Component>
-        <Container class="javax.swing.JPanel" name="datetimePanel4">
+        <Container class="javax.swing.JPanel" name="datetimePanel5">
           <Properties>
             <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
               <Dimension value="[230, 125]"/>
@@ -603,10 +600,10 @@
                   <Group type="102" alignment="0" attributes="0">
                       <EmptySpace max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                          <Component id="lblClock4" alignment="0" min="-2" max="-2" attributes="0"/>
-                          <Component id="lblDateTimeTitle4" alignment="0" min="-2" pref="126" max="-2" attributes="0"/>
-                          <Component id="clock4" alignment="0" pref="202" max="32767" attributes="0"/>
-                          <Component id="lbldate4" alignment="0" max="32767" attributes="0"/>
+                          <Component id="lblClock5" alignment="0" min="-2" max="-2" attributes="0"/>
+                          <Component id="lblDateTimeTitle5" alignment="0" min="-2" pref="126" max="-2" attributes="0"/>
+                          <Component id="clock5" alignment="0" pref="202" max="32767" attributes="0"/>
+                          <Component id="lbldate5" alignment="0" max="32767" attributes="0"/>
                       </Group>
                       <EmptySpace max="32767" attributes="0"/>
                   </Group>
@@ -616,21 +613,21 @@
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="0" attributes="0">
                       <EmptySpace max="32767" attributes="0"/>
-                      <Component id="lblDateTimeTitle4" min="-2" pref="16" max="-2" attributes="0"/>
+                      <Component id="lblDateTimeTitle5" min="-2" pref="16" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
-                      <Component id="lbldate4" min="-2" pref="22" max="-2" attributes="0"/>
+                      <Component id="lbldate5" min="-2" pref="22" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
-                      <Component id="clock4" min="-2" pref="33" max="-2" attributes="0"/>
+                      <Component id="clock5" min="-2" pref="33" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="72" max="-2" attributes="0"/>
-                      <Component id="lblClock4" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblClock5" min="-2" max="-2" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>
           </Layout>
           <SubComponents>
-            <Component class="javax.swing.JLabel" name="lblClock4">
+            <Component class="javax.swing.JLabel" name="lblClock5">
             </Component>
-            <Component class="javax.swing.JLabel" name="lblDateTimeTitle4">
+            <Component class="javax.swing.JLabel" name="lblDateTimeTitle5">
               <Properties>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="12" style="1"/>
@@ -638,12 +635,12 @@
                 <Property name="text" type="java.lang.String" value="Date and Time:"/>
               </Properties>
             </Component>
-            <Component class="javax.swing.JLabel" name="lbldate4">
+            <Component class="javax.swing.JLabel" name="lbldate5">
               <Properties>
                 <Property name="text" type="java.lang.String" value="date"/>
               </Properties>
             </Component>
-            <Component class="javax.swing.JLabel" name="clock4">
+            <Component class="javax.swing.JLabel" name="clock5">
               <Properties>
                 <Property name="text" type="java.lang.String" value="time"/>
               </Properties>
@@ -660,12 +657,12 @@
             <Property name="text" type="java.lang.String" value="name"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JButton" name="btnadjustment">
+        <Component class="javax.swing.JButton" name="btnstockdjustment">
           <Properties>
             <Property name="text" type="java.lang.String" value="STOCK ADJUSTMENT"/>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnadjustmentActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnstockdjustmentActionPerformed"/>
           </Events>
         </Component>
         <Component class="javax.swing.JButton" name="btngoodsreceiving">
@@ -684,12 +681,12 @@
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnstockissuanceActionPerformed"/>
           </Events>
         </Component>
-        <Component class="javax.swing.JButton" name="btnadjustment3">
+        <Component class="javax.swing.JButton" name="btnastocktransfer">
           <Properties>
             <Property name="text" type="java.lang.String" value="STOCK TRANSFER"/>
           </Properties>
           <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnadjustment3ActionPerformed"/>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnastocktransferActionPerformed"/>
           </Events>
         </Component>
         <Component class="javax.swing.JLabel" name="lblSubtitle1">
@@ -708,7 +705,7 @@
             <Property name="text" type="java.lang.String" value="Registry"/>
           </Properties>
         </Component>
-        <Container class="javax.swing.JScrollPane" name="jScrollPane3">
+        <Container class="javax.swing.JScrollPane" name="jScrollPane4">
 
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
           <SubComponents>
