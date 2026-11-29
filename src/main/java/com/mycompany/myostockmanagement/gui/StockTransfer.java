@@ -28,17 +28,34 @@ public class StockTransfer extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jPanel1 = new javax.swing.JPanel();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 1273, Short.MAX_VALUE)
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 651, Short.MAX_VALUE)
+        );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
 
         pack();
@@ -70,5 +87,84 @@ public class StockTransfer extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnPRODUCTS;
+    private javax.swing.JButton btnPRODUCTS1;
+    private javax.swing.JButton btnPRODUCTS2;
+    private javax.swing.JButton btnPRODUCTS3;
+    private javax.swing.JButton btnPRODUCTS4;
+    private javax.swing.JButton btnPRODUCTS5;
+    private javax.swing.JButton btnSUPPLIERS;
+    private javax.swing.JButton btnSUPPLIERS1;
+    private javax.swing.JButton btnSUPPLIERS2;
+    private javax.swing.JButton btnSUPPLIERS3;
+    private javax.swing.JButton btnSUPPLIERS4;
+    private javax.swing.JButton btnSUPPLIERS5;
+    private javax.swing.JButton btnSignout;
+    private javax.swing.JButton btnSignout1;
+    private javax.swing.JButton btnSignout2;
+    private javax.swing.JButton btnSignout3;
+    private javax.swing.JButton btnSignout5;
+    private javax.swing.JButton btnSignout6;
+    private javax.swing.JButton btndashboard;
+    private javax.swing.JButton btndashboard1;
+    private javax.swing.JButton btndashboard2;
+    private javax.swing.JButton btndashboard3;
+    private javax.swing.JButton btndashboard5;
+    private javax.swing.JButton btndashboard6;
+    private javax.swing.JButton btnledger;
+    private javax.swing.JButton btnledger1;
+    private javax.swing.JButton btnledger2;
+    private javax.swing.JButton btnledger3;
+    private javax.swing.JButton btnledger5;
+    private javax.swing.JButton btnledger6;
+    private javax.swing.JButton btnusers;
+    private javax.swing.JButton btnusers1;
+    private javax.swing.JButton btnusers2;
+    private javax.swing.JButton btnusers3;
+    private javax.swing.JButton btnusers5;
+    private javax.swing.JButton btnusers6;
+    private javax.swing.JLabel clock;
+    private javax.swing.JLabel clock1;
+    private javax.swing.JLabel clock2;
+    private javax.swing.JLabel clock3;
+    private javax.swing.JLabel clock5;
+    private javax.swing.JLabel clock6;
+    private javax.swing.JPanel datetimePanel;
+    private javax.swing.JPanel datetimePanel1;
+    private javax.swing.JPanel datetimePanel2;
+    private javax.swing.JPanel datetimePanel3;
+    private javax.swing.JPanel datetimePanel5;
+    private javax.swing.JPanel datetimePanel6;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JLabel lblClock;
+    private javax.swing.JLabel lblClock1;
+    private javax.swing.JLabel lblClock2;
+    private javax.swing.JLabel lblClock3;
+    private javax.swing.JLabel lblClock5;
+    private javax.swing.JLabel lblClock6;
+    private javax.swing.JLabel lblDateTimeTitle;
+    private javax.swing.JLabel lblDateTimeTitle1;
+    private javax.swing.JLabel lblDateTimeTitle2;
+    private javax.swing.JLabel lblDateTimeTitle3;
+    private javax.swing.JLabel lblDateTimeTitle5;
+    private javax.swing.JLabel lblDateTimeTitle6;
+    private javax.swing.JLabel lblTitle1;
+    private javax.swing.JLabel lblTitle2;
+    private javax.swing.JLabel lblTitle3;
+    private javax.swing.JLabel lblTitle4;
+    private javax.swing.JLabel lblTitle6;
+    private javax.swing.JLabel lblTitle7;
+    private javax.swing.JLabel lbldate;
+    private javax.swing.JLabel lbldate1;
+    private javax.swing.JLabel lbldate2;
+    private javax.swing.JLabel lbldate3;
+    private javax.swing.JLabel lbldate5;
+    private javax.swing.JLabel lbldate6;
+    private javax.swing.JPanel sidebarPanel;
+    private javax.swing.JPanel sidebarPanel1;
+    private javax.swing.JPanel sidebarPanel2;
+    private javax.swing.JPanel sidebarPanel3;
+    private javax.swing.JPanel sidebarPanel5;
+    private javax.swing.JPanel sidebarPanel6;
     // End of variables declaration//GEN-END:variables
 }
