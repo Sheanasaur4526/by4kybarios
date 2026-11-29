@@ -870,14 +870,7 @@ public class NewAdjustmentFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnusers5ActionPerformed
 
     private void btnSignout5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSignout5ActionPerformed
-        Object clockTimer = null;
-        if (clockTimer != null) {
-            clockTimer.stop();
-        }
-        LoginFrame login = new LoginFrame();
-        login.setLocationRelativeTo(null);
-        login.setVisible(true);
-        this.dispose();
+       
     }//GEN-LAST:event_btnSignout5ActionPerformed
 
     private void btnstockdjustmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnstockdjustmentActionPerformed

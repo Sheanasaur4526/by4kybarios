@@ -40,8 +40,7 @@ public class StockAdjustmentFrame extends javax.swing.JFrame {
         this.employeeId = employeeId == null ? "" : employeeId;
         initComponents();
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        jLabel3.setText(this.fullName);
-        jLabel4.setText(this.role);
+        
 
         JTable[] tables = {jTable1, jTable2, jTable3, jTable4, jTable5, jTable6};
         for (JTable table : tables) {
@@ -67,9 +66,8 @@ public class StockAdjustmentFrame extends javax.swing.JFrame {
                 }
             });
         }
-        jButton8.addActionListener(e -> openForm(null));
-        jButton1.addActionListener(e -> dispose());
-        loadAdjustments();
+        btnnewstock_adjustment.addActionListener(e -> openForm(null));
+               loadAdjustments();
         setLocationRelativeTo(null);
     }
 
@@ -108,8 +106,8 @@ public class StockAdjustmentFrame extends javax.swing.JFrame {
         jLabel10 = new javax.swing.JLabel();
         jLabel11 = new javax.swing.JLabel();
         jSeparator2 = new javax.swing.JSeparator();
-        jButton7 = new javax.swing.JButton();
-        jButton8 = new javax.swing.JButton();
+        btnexport_stockadjstment = new javax.swing.JButton();
+        btnnewstock_adjustment = new javax.swing.JButton();
         sidebarPanel = new javax.swing.JPanel();
         btndashboard = new javax.swing.JButton();
         btnPRODUCTS1 = new javax.swing.JButton();
@@ -348,9 +346,9 @@ public class StockAdjustmentFrame extends javax.swing.JFrame {
         jLabel11.setFont(new java.awt.Font("Segoe UI", 1, 10)); // NOI18N
         jLabel11.setText("Stock Adjustment");
 
-        jButton7.setText("Export");
+        btnexport_stockadjstment.setText("Export");
 
-        jButton8.setText("+ New Adjustment");
+        btnnewstock_adjustment.setText("+ New Adjustment");
 
         javax.swing.GroupLayout stockadjustmentpanelLayout = new javax.swing.GroupLayout(stockadjustmentpanel);
         stockadjustmentpanel.setLayout(stockadjustmentpanelLayout);
@@ -365,9 +363,9 @@ public class StockAdjustmentFrame extends javax.swing.JFrame {
                             .addGroup(stockadjustmentpanelLayout.createSequentialGroup()
                                 .addComponent(jLabel7)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(jButton7)
+                                .addComponent(btnexport_stockadjstment)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jButton8))))
+                                .addComponent(btnnewstock_adjustment))))
                     .addGroup(stockadjustmentpanelLayout.createSequentialGroup()
                         .addGap(17, 17, 17)
                         .addComponent(jLabel9)
@@ -397,8 +395,8 @@ public class StockAdjustmentFrame extends javax.swing.JFrame {
                 .addGap(10, 10, 10)
                 .addGroup(stockadjustmentpanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel7)
-                    .addComponent(jButton7)
-                    .addComponent(jButton8))
+                    .addComponent(btnexport_stockadjstment)
+                    .addComponent(btnnewstock_adjustment))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel8)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -631,25 +629,11 @@ public class StockAdjustmentFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnusersActionPerformed
 
     private void btnSignoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSignoutActionPerformed
-        if (clockTimer != null) {
-            clockTimer.stop();
-        }
-        LoginFrame login = new LoginFrame();
-        login.setLocationRelativeTo(null);
-        login.setVisible(true);
-        this.dispose();
+        
     }//GEN-LAST:event_btnSignoutActionPerformed
 
     private void btnstockdjustmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnstockdjustmentActionPerformed
-        StockAdjustmentFrame frame = new StockAdjustmentFrame(fullName, role, currentEmployeeId);
-        frame.addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosed(WindowEvent e) {
-                loadRestockingData();
-                loadLatestMovements();
-            }
-        });
-        frame.setVisible(true);
+        
     }//GEN-LAST:event_btnstockdjustmentActionPerformed
 
     private void btngoodsreceivingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btngoodsreceivingActionPerformed
@@ -733,28 +717,20 @@ public class StockAdjustmentFrame extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnPRODUCTS;
     private javax.swing.JButton btnPRODUCTS1;
-    private javax.swing.JButton btnREPORTS;
     private javax.swing.JButton btnREPORTS1;
-    private javax.swing.JButton btnSUPPLIERS;
     private javax.swing.JButton btnSUPPLIERS1;
     private javax.swing.JButton btnSignout;
-    private javax.swing.JButton btnSignout5;
     private javax.swing.JButton btnastocktransfer;
     private javax.swing.JButton btndashboard;
-    private javax.swing.JButton btndashboard5;
+    private javax.swing.JButton btnexport_stockadjstment;
     private javax.swing.JButton btngoodsreceiving;
+    private javax.swing.JButton btnnewstock_adjustment;
     private javax.swing.JButton btnstockdjustment;
     private javax.swing.JButton btnstockissuance;
     private javax.swing.JButton btnusers;
-    private javax.swing.JButton btnusers5;
     private javax.swing.JLabel clock;
-    private javax.swing.JLabel clock5;
     private javax.swing.JPanel datetimePanel;
-    private javax.swing.JPanel datetimePanel5;
-    private javax.swing.JButton jButton7;
-    private javax.swing.JButton jButton8;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel7;
@@ -782,9 +758,7 @@ public class StockAdjustmentFrame extends javax.swing.JFrame {
     private javax.swing.JTable jTable5;
     private javax.swing.JTable jTable6;
     private javax.swing.JLabel lblClock;
-    private javax.swing.JLabel lblClock5;
     private javax.swing.JLabel lblDateTimeTitle;
-    private javax.swing.JLabel lblDateTimeTitle5;
     private javax.swing.JLabel lblSignedinas;
     private javax.swing.JLabel lblSubtitle1;
     private javax.swing.JLabel lblSubtitle3;
@@ -792,12 +766,9 @@ public class StockAdjustmentFrame extends javax.swing.JFrame {
     private javax.swing.JLabel lblSubtitle5;
     private javax.swing.JLabel lblSubtitle6;
     private javax.swing.JLabel lblTitle1;
-    private javax.swing.JLabel lblTitle6;
     private javax.swing.JLabel lblUsername;
     private javax.swing.JLabel lbldate;
-    private javax.swing.JLabel lbldate5;
     private javax.swing.JPanel sidebarPanel;
-    private javax.swing.JPanel sidebarPanel5;
     private javax.swing.JPanel stockadjustmentpanel;
     private javax.swing.JTable tblmovements;
     // End of variables declaration//GEN-END:variables

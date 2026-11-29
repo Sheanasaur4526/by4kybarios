@@ -277,25 +277,11 @@ public class REPORTS extends javax.swing.JFrame {
     }//GEN-LAST:event_btnusersActionPerformed
 
     private void btnSignoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSignoutActionPerformed
-        if (clockTimer != null) {
-            clockTimer.stop();
-        }
-        LoginFrame login = new LoginFrame();
-        login.setLocationRelativeTo(null);
-        login.setVisible(true);
-        this.dispose();
+        
     }//GEN-LAST:event_btnSignoutActionPerformed
 
     private void btnstockdjustmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnstockdjustmentActionPerformed
-        StockAdjustmentFrame frame = new StockAdjustmentFrame(fullName, role, currentEmployeeId);
-        frame.addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosed(WindowEvent e) {
-                loadRestockingData();
-                loadLatestMovements();
-            }
-        });
-        frame.setVisible(true);
+        
     }//GEN-LAST:event_btnstockdjustmentActionPerformed
 
     private void btngoodsreceivingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btngoodsreceivingActionPerformed
