@@ -81,7 +81,7 @@
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Sylfaen" size="24" style="1"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="My0_Hardware"/>
+        <Property name="text" type="java.lang.String" value="JMMS_Hardware"/>
         <Property name="alignmentX" type="float" value="32.0"/>
         <Property name="alignmentY" type="float" value="26.0"/>
       </Properties>
@@ -117,7 +117,7 @@
     <Component class="javax.swing.JButton" name="btnSignIn">
       <Properties>
         <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="66" green="ff" red="ff" type="rgb"/>
+          <Color blue="ff" green="cc" red="33" type="rgb"/>
         </Property>
         <Property name="text" type="java.lang.String" value="SIGN IN"/>
       </Properties>

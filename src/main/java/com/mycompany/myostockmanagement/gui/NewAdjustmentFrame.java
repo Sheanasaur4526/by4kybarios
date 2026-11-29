@@ -86,8 +86,8 @@ public class NewAdjustmentFrame extends javax.swing.JFrame {
         jLabel4 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
         jTextField1 = new javax.swing.JTextField();
-        cmbLocation = new javax.swing.JComboBox<>();
-        cmbReason = new javax.swing.JComboBox<>();
+        cmbLocation = new javax.swing.JComboBox();
+        cmbReason = new javax.swing.JComboBox();
         jLabel6 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTextArea1 = new javax.swing.JTextArea();
@@ -109,6 +109,32 @@ public class NewAdjustmentFrame extends javax.swing.JFrame {
         jButton3 = new javax.swing.JButton();
         jButton4 = new javax.swing.JButton();
         jButton5 = new javax.swing.JButton();
+        sidebarPanel4 = new javax.swing.JPanel();
+        btndashboard4 = new javax.swing.JButton();
+        btnPRODUCTS = new javax.swing.JButton();
+        btnSUPPLIERS = new javax.swing.JButton();
+        btnledger4 = new javax.swing.JButton();
+        btnusers4 = new javax.swing.JButton();
+        btnSignout4 = new javax.swing.JButton();
+        lblTitle5 = new javax.swing.JLabel();
+        datetimePanel4 = new javax.swing.JPanel();
+        lblClock4 = new javax.swing.JLabel();
+        lblDateTimeTitle4 = new javax.swing.JLabel();
+        lbldate4 = new javax.swing.JLabel();
+        clock4 = new javax.swing.JLabel();
+        lblSignedinas = new javax.swing.JLabel();
+        lblUsername = new javax.swing.JLabel();
+        btnadjustment = new javax.swing.JButton();
+        btngoodsreceiving = new javax.swing.JButton();
+        btnstockissuance = new javax.swing.JButton();
+        btnadjustment3 = new javax.swing.JButton();
+        lblSubtitle1 = new javax.swing.JLabel();
+        lblSubtitle3 = new javax.swing.JLabel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        tblmovements = new javax.swing.JTable();
+        lblSubtitle4 = new javax.swing.JLabel();
+        lblSubtitle5 = new javax.swing.JLabel();
+        lblSubtitle6 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -130,7 +156,7 @@ public class NewAdjustmentFrame extends javax.swing.JFrame {
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 229, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel2))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(692, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -218,7 +244,7 @@ public class NewAdjustmentFrame extends javax.swing.JFrame {
                                         .addComponent(jLabel10)))
                                 .addGap(464, 464, 464)
                                 .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 62, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addContainerGap(12, Short.MAX_VALUE))
+                        .addContainerGap(23, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(jPanel2Layout.createSequentialGroup()
@@ -306,22 +332,219 @@ public class NewAdjustmentFrame extends javax.swing.JFrame {
                     .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jButton5, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(15, Short.MAX_VALUE))
+                .addContainerGap(152, Short.MAX_VALUE))
+        );
+
+        sidebarPanel4.setBackground(new java.awt.Color(51, 153, 255));
+        sidebarPanel4.setMinimumSize(new java.awt.Dimension(250, 0));
+
+        btndashboard4.setText("DASHBOARD");
+        btndashboard4.setFocusPainted(false);
+        btndashboard4.setMargin(new java.awt.Insets(5, 12, 5, 5));
+        btndashboard4.setPreferredSize(new java.awt.Dimension(220, 40));
+
+        btnPRODUCTS.setText("PRODUCTS");
+
+        btnSUPPLIERS.setText("SUPPLIERS");
+        btnSUPPLIERS.addActionListener(this::btnSUPPLIERSActionPerformed);
+
+        btnledger4.setText("REPORTS");
+        btnledger4.addActionListener(this::btnledger4ActionPerformed);
+
+        btnusers4.setText("USERS");
+        btnusers4.addActionListener(this::btnusers4ActionPerformed);
+
+        btnSignout4.setText("SIGN OUT");
+        btnSignout4.addActionListener(this::btnSignout4ActionPerformed);
+
+        lblTitle5.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblTitle5.setText("JMMS_Hardware");
+        lblTitle5.setPreferredSize(new java.awt.Dimension(250, 32));
+
+        datetimePanel4.setPreferredSize(new java.awt.Dimension(230, 125));
+
+        lblDateTimeTitle4.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblDateTimeTitle4.setText("Date and Time:");
+
+        lbldate4.setText("date");
+
+        clock4.setText("time");
+
+        javax.swing.GroupLayout datetimePanel4Layout = new javax.swing.GroupLayout(datetimePanel4);
+        datetimePanel4.setLayout(datetimePanel4Layout);
+        datetimePanel4Layout.setHorizontalGroup(
+            datetimePanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(datetimePanel4Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(datetimePanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(lblClock4)
+                    .addComponent(lblDateTimeTitle4, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(clock4, javax.swing.GroupLayout.DEFAULT_SIZE, 202, Short.MAX_VALUE)
+                    .addComponent(lbldate4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        datetimePanel4Layout.setVerticalGroup(
+            datetimePanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(datetimePanel4Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(lblDateTimeTitle4, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lbldate4, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(clock4, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(72, 72, 72)
+                .addComponent(lblClock4))
+        );
+
+        lblSignedinas.setText("Signed In As:");
+
+        lblUsername.setText("name");
+
+        btnadjustment.setText("STOCK ADJUSTMENT");
+        btnadjustment.addActionListener(this::btnadjustmentActionPerformed);
+
+        btngoodsreceiving.setText("GOODS RECEIVING");
+        btngoodsreceiving.addActionListener(this::btngoodsreceivingActionPerformed);
+
+        btnstockissuance.setText("STOCK ISSUANCE");
+        btnstockissuance.addActionListener(this::btnstockissuanceActionPerformed);
+
+        btnadjustment3.setText("STOCK TRANSFER");
+        btnadjustment3.addActionListener(this::btnadjustment3ActionPerformed);
+
+        lblSubtitle1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSubtitle1.setText("Overview");
+
+        lblSubtitle3.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSubtitle3.setText("Registry");
+
+        tblmovements.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Date", "Time", "StockMovement", "Product", "QTY", "Rack", "Employee"
+            }
+        ));
+        jScrollPane3.setViewportView(tblmovements);
+
+        lblSubtitle4.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSubtitle4.setText("Admins");
+
+        lblSubtitle5.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSubtitle5.setText("Reports");
+
+        lblSubtitle6.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSubtitle6.setText("Inventory");
+
+        javax.swing.GroupLayout sidebarPanel4Layout = new javax.swing.GroupLayout(sidebarPanel4);
+        sidebarPanel4.setLayout(sidebarPanel4Layout);
+        sidebarPanel4Layout.setHorizontalGroup(
+            sidebarPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(sidebarPanel4Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(sidebarPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle5, javax.swing.GroupLayout.PREFERRED_SIZE, 281, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblSubtitle1)
+                    .addComponent(lblSubtitle3)
+                    .addGroup(sidebarPanel4Layout.createSequentialGroup()
+                        .addGroup(sidebarPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(sidebarPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(datetimePanel4, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE)
+                                .addComponent(btnusers4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnadjustment3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnadjustment, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnledger4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnSUPPLIERS, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnPRODUCTS, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btndashboard4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnstockissuance, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btngoodsreceiving, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addComponent(btnSignout4, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblSignedinas, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblSubtitle4)
+                            .addComponent(lblSubtitle5)
+                            .addComponent(lblSubtitle6))
+                        .addGap(18, 18, 18)
+                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 601, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+        sidebarPanel4Layout.setVerticalGroup(
+            sidebarPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(sidebarPanel4Layout.createSequentialGroup()
+                .addGap(5, 5, 5)
+                .addComponent(lblTitle5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblSubtitle1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btndashboard4, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblSubtitle3)
+                .addGroup(sidebarPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(sidebarPanel4Layout.createSequentialGroup()
+                        .addGap(2, 2, 2)
+                        .addComponent(btnPRODUCTS, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnSUPPLIERS, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(lblSubtitle6)
+                        .addGap(4, 4, 4)
+                        .addComponent(btngoodsreceiving, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnstockissuance, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnadjustment3, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnadjustment, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblSubtitle5)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnledger4, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblSubtitle4)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnusers4, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 7, Short.MAX_VALUE)
+                        .addComponent(datetimePanel4, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblSignedinas)
+                        .addGap(34, 34, 34)
+                        .addComponent(lblUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 18, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(24, 24, 24)
+                        .addComponent(btnSignout4)
+                        .addContainerGap())
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, sidebarPanel4Layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jScrollPane3)
+                        .addGap(14, 14, 14))))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(sidebarPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(12, 12, 12)
                 .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(sidebarPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
         );
 
         pack();
@@ -636,6 +859,52 @@ public class NewAdjustmentFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField6ActionPerformed
 
+    private void btnSUPPLIERSActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSUPPLIERSActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnSUPPLIERSActionPerformed
+
+    private void btnledger4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnledger4ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnledger4ActionPerformed
+
+    private void btnusers4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnusers4ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnusers4ActionPerformed
+
+    private void btnSignout4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSignout4ActionPerformed
+        if (clockTimer != null) {
+            clockTimer.stop();
+        }
+        LoginFrame login = new LoginFrame();
+        login.setLocationRelativeTo(null);
+        login.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnSignout4ActionPerformed
+
+    private void btnadjustmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnadjustmentActionPerformed
+        StockAdjustmentFrame frame = new StockAdjustmentFrame(fullName, role, currentEmployeeId);
+        frame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                loadRestockingData();
+                loadLatestMovements();
+            }
+        });
+        frame.setVisible(true);
+    }//GEN-LAST:event_btnadjustmentActionPerformed
+
+    private void btngoodsreceivingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btngoodsreceivingActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btngoodsreceivingActionPerformed
+
+    private void btnstockissuanceActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnstockissuanceActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnstockissuanceActionPerformed
+
+    private void btnadjustment3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnadjustment3ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnadjustment3ActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -662,6 +931,60 @@ public class NewAdjustmentFrame extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnPRODUCTS;
+    private javax.swing.JButton btnSUPPLIERS;
+    private javax.swing.JButton btnSignout;
+    private javax.swing.JButton btnSignout1;
+    private javax.swing.JButton btnSignout2;
+    private javax.swing.JButton btnSignout3;
+    private javax.swing.JButton btnSignout4;
+    private javax.swing.JButton btnadjustment;
+    private javax.swing.JButton btnadjustment3;
+    private javax.swing.JButton btndashboard;
+    private javax.swing.JButton btndashboard1;
+    private javax.swing.JButton btndashboard2;
+    private javax.swing.JButton btndashboard3;
+    private javax.swing.JButton btndashboard4;
+    private javax.swing.JButton btngoodsreceiving;
+    private javax.swing.JButton btninventory;
+    private javax.swing.JButton btninventory1;
+    private javax.swing.JButton btninventory2;
+    private javax.swing.JButton btninventory3;
+    private javax.swing.JButton btnledger;
+    private javax.swing.JButton btnledger1;
+    private javax.swing.JButton btnledger2;
+    private javax.swing.JButton btnledger3;
+    private javax.swing.JButton btnledger4;
+    private javax.swing.JButton btnrackmap;
+    private javax.swing.JButton btnrackmap1;
+    private javax.swing.JButton btnrackmap2;
+    private javax.swing.JButton btnrackmap3;
+    private javax.swing.JButton btnstockin;
+    private javax.swing.JButton btnstockin1;
+    private javax.swing.JButton btnstockin2;
+    private javax.swing.JButton btnstockin3;
+    private javax.swing.JButton btnstockissuance;
+    private javax.swing.JButton btnstockout;
+    private javax.swing.JButton btnstockout1;
+    private javax.swing.JButton btnstockout2;
+    private javax.swing.JButton btnstockout3;
+    private javax.swing.JButton btnusers;
+    private javax.swing.JButton btnusers1;
+    private javax.swing.JButton btnusers2;
+    private javax.swing.JButton btnusers3;
+    private javax.swing.JButton btnusers4;
+    private javax.swing.JLabel clock;
+    private javax.swing.JLabel clock1;
+    private javax.swing.JLabel clock2;
+    private javax.swing.JLabel clock3;
+    private javax.swing.JLabel clock4;
+    private javax.swing.JComboBox cmbLocation;
+    private javax.swing.JComboBox cmbReason;
+    private javax.swing.JPanel datetimePanel;
+    private javax.swing.JPanel datetimePanel1;
+    private javax.swing.JPanel datetimePanel2;
+    private javax.swing.JPanel datetimePanel3;
+    private javax.swing.JPanel datetimePanel4;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
@@ -682,10 +1005,9 @@ public class NewAdjustmentFrame extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JComboBox<String> cmbLocation;
-    private javax.swing.JComboBox<String> cmbReason;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JSeparator jSeparator1;
     private javax.swing.JTable jTable1;
     private javax.swing.JTextArea jTextArea1;
@@ -693,5 +1015,38 @@ public class NewAdjustmentFrame extends javax.swing.JFrame {
     private javax.swing.JTextField jTextField4;
     private javax.swing.JTextField jTextField5;
     private javax.swing.JTextField jTextField6;
+    private javax.swing.JLabel lblClock;
+    private javax.swing.JLabel lblClock1;
+    private javax.swing.JLabel lblClock2;
+    private javax.swing.JLabel lblClock3;
+    private javax.swing.JLabel lblClock4;
+    private javax.swing.JLabel lblDateTimeTitle;
+    private javax.swing.JLabel lblDateTimeTitle1;
+    private javax.swing.JLabel lblDateTimeTitle2;
+    private javax.swing.JLabel lblDateTimeTitle3;
+    private javax.swing.JLabel lblDateTimeTitle4;
+    private javax.swing.JLabel lblSignedinas;
+    private javax.swing.JLabel lblSubtitle1;
+    private javax.swing.JLabel lblSubtitle3;
+    private javax.swing.JLabel lblSubtitle4;
+    private javax.swing.JLabel lblSubtitle5;
+    private javax.swing.JLabel lblSubtitle6;
+    private javax.swing.JLabel lblTitle1;
+    private javax.swing.JLabel lblTitle2;
+    private javax.swing.JLabel lblTitle3;
+    private javax.swing.JLabel lblTitle4;
+    private javax.swing.JLabel lblTitle5;
+    private javax.swing.JLabel lblUsername;
+    private javax.swing.JLabel lbldate;
+    private javax.swing.JLabel lbldate1;
+    private javax.swing.JLabel lbldate2;
+    private javax.swing.JLabel lbldate3;
+    private javax.swing.JLabel lbldate4;
+    private javax.swing.JPanel sidebarPanel;
+    private javax.swing.JPanel sidebarPanel1;
+    private javax.swing.JPanel sidebarPanel2;
+    private javax.swing.JPanel sidebarPanel3;
+    private javax.swing.JPanel sidebarPanel4;
+    private javax.swing.JTable tblmovements;
     // End of variables declaration//GEN-END:variables
 }
