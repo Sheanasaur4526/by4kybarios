@@ -323,6 +323,7 @@ public class GoodsReceivingFrame extends javax.swing.JFrame {
             }
         });
 
+        jButton7.setBackground(new java.awt.Color(51, 153, 255));
         jButton7.setText("+ New Receiving");
 
         jLabel6.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -384,7 +385,7 @@ public class GoodsReceivingFrame extends javax.swing.JFrame {
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 807, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 77, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 75, Short.MAX_VALUE)
                                 .addComponent(jButton7)
                                 .addGap(98, 98, 98))
                             .addGroup(jPanel1Layout.createSequentialGroup()
@@ -538,25 +539,17 @@ public class GoodsReceivingFrame extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnPRODUCTS1;
     private javax.swing.JButton btnPRODUCTS2;
-    private javax.swing.JButton btnREPORTS1;
     private javax.swing.JButton btnREPORTS2;
-    private javax.swing.JButton btnSUPPLIERS1;
     private javax.swing.JButton btnSUPPLIERS2;
-    private javax.swing.JButton btnSignout;
     private javax.swing.JButton btnSignout1;
     private javax.swing.JButton btnastocktransfer;
-    private javax.swing.JButton btndashboard;
     private javax.swing.JButton btndashboard1;
     private javax.swing.JButton btngoodsreceiving;
     private javax.swing.JButton btnstockdjustment;
     private javax.swing.JButton btnstockissuance;
-    private javax.swing.JButton btnusers;
     private javax.swing.JButton btnusers1;
-    private javax.swing.JLabel clock;
     private javax.swing.JLabel clock1;
-    private javax.swing.JPanel datetimePanel;
     private javax.swing.JPanel datetimePanel1;
     private javax.swing.JButton jButton10;
     private javax.swing.JButton jButton11;
@@ -576,9 +569,7 @@ public class GoodsReceivingFrame extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane8;
     private javax.swing.JTable jTable1;
     private javax.swing.JTextField jTextField1;
-    private javax.swing.JLabel lblClock;
     private javax.swing.JLabel lblClock1;
-    private javax.swing.JLabel lblDateTimeTitle;
     private javax.swing.JLabel lblDateTimeTitle1;
     private javax.swing.JLabel lblSignedinas;
     private javax.swing.JLabel lblSubtitle1;
@@ -586,12 +577,9 @@ public class GoodsReceivingFrame extends javax.swing.JFrame {
     private javax.swing.JLabel lblSubtitle4;
     private javax.swing.JLabel lblSubtitle5;
     private javax.swing.JLabel lblSubtitle6;
-    private javax.swing.JLabel lblTitle1;
     private javax.swing.JLabel lblTitle2;
     private javax.swing.JLabel lblUsername;
-    private javax.swing.JLabel lbldate;
     private javax.swing.JLabel lbldate1;
-    private javax.swing.JPanel sidebarPanel;
     private javax.swing.JPanel sidebarPanel1;
     private javax.swing.JTable tblmovements;
     // End of variables declaration//GEN-END:variables

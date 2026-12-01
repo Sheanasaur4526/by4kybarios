@@ -403,15 +403,15 @@ private void generateTransferNo() {
         GrandTotal.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         GrandTotal.setForeground(new java.awt.Color(0, 153, 0));
 
-        SaveDraft.setBackground(new java.awt.Color(255, 0, 0));
-        SaveDraft.setText("Save Draft");
+        SaveDraft.setBackground(new java.awt.Color(153, 255, 255));
+        SaveDraft.setText("Draft");
         SaveDraft.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 SaveDraftActionPerformed(evt);
             }
         });
 
-        Save.setBackground(new java.awt.Color(51, 255, 0));
+        Save.setBackground(new java.awt.Color(0, 51, 255));
         Save.setText("Save");
         Save.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {

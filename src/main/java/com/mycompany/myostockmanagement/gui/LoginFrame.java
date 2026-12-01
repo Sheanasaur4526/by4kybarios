@@ -49,7 +49,8 @@ public LoginFrame() {
 
         txtPassword.addActionListener(this::txtPasswordActionPerformed);
 
-        btnSignIn.setBackground(new java.awt.Color(255, 255, 102));
+        btnSignIn.setBackground(new java.awt.Color(0, 102, 255));
+        btnSignIn.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnSignIn.setText("SIGN IN");
         btnSignIn.addActionListener(this::btnSignInActionPerformed);
 

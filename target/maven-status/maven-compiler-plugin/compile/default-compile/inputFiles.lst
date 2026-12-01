@@ -9,9 +9,8 @@ C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\dao\UserDAO.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\db\DBConnection.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\db\TestConnection.java
-C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\GoodReceiving.java
+C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\CreateStockTransfer.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\GoodsReceivingFrame.java
-C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\InventoryManagerDialog.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\LoginFrame.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\MainFrame.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\NewAdjustmentFrame.java
@@ -21,10 +20,8 @@ C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\REPORTS.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\StockAdjustmentFrame.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\StockIssuance.java
-C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\StockMovementDialog.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\StockTransfer.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\SUPPLIERS.java
-C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\UserManagerDialog.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\gui\USERS.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\model\Adjustment.java
 C:\Users\edwin\JMMS_HardwareFINAL\src\main\java\com\mycompany\myostockmanagement\model\AdjustmentLine.java
