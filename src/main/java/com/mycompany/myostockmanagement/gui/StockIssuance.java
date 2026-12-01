@@ -102,7 +102,7 @@ public class StockIssuance extends javax.swing.JFrame {
             .addGap(0, 6, Short.MAX_VALUE)
         );
 
-        stockissuancepanel.setBackground(new java.awt.Color(51, 153, 255));
+        stockissuancepanel.setBackground(new java.awt.Color(255, 255, 255));
         stockissuancepanel.setPreferredSize(new java.awt.Dimension(895, 521));
 
         lblTitle.setBackground(new java.awt.Color(102, 204, 255));
