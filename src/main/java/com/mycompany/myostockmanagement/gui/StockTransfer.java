@@ -3,10 +3,21 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package com.mycompany.myostockmanagement.gui;
+import com.mycompany.myostockmanagement.db.DBConnection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.JOptionPane;
+import java.sql.Connection;
+import javax.swing.JComboBox;
+import java.awt.print.PrinterException;
+import java.text.MessageFormat;
+import javax.swing.JTable;
 
 /**
  *
- * @author maiu
+ * @author acer
  */
 public class StockTransfer extends javax.swing.JFrame {
     
@@ -17,7 +28,642 @@ public class StockTransfer extends javax.swing.JFrame {
      */
     public StockTransfer() {
         initComponents();
+        loadStockTransfers();
+        loadPendingTransfers();
+         setupDraftTable();
+    loadDraftTransfers();
+    loadApprovedTransfers();
+    loadInTransitTransfers();
+    loadRejectedTransfers();
+    loadCompletedTransfers();
     }
+    private void showStockTransferPreview(String transferNo) {
+
+    String headerSql =
+        "SELECT st.transfer_no, st.transfer_date, " +
+        "ws.warehouse_name AS source_warehouse, " +
+        "wd.warehouse_name AS destination_warehouse, " +
+        "st.requested_by, st.approved_by, st.status, st.remarks " +
+        "FROM stock_transfers st " +
+        "INNER JOIN warehouses ws ON st.source_warehouse_id = ws.warehouse_id " +
+        "INNER JOIN warehouses wd ON st.destination_warehouse_id = wd.warehouse_id " +
+        "WHERE st.transfer_no = ?";
+
+    String itemsSql =
+        "SELECT p.product_code, p.product_name, " +
+        "sti.quantity, sti.unit_cost, sti.subtotal " +
+        "FROM stock_transfer_items sti " +
+        "INNER JOIN stock_transfers st ON sti.transfer_id = st.transfer_id " +
+        "INNER JOIN products p ON sti.product_id = p.product_id " +
+        "WHERE st.transfer_no = ?";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement headerPst = conn.prepareStatement(headerSql);
+         PreparedStatement itemsPst = conn.prepareStatement(itemsSql)) {
+
+        headerPst.setString(1, transferNo);
+
+        ResultSet rs = headerPst.executeQuery();
+
+        if (!rs.next()) {
+            JOptionPane.showMessageDialog(this,
+                "Stock transfer record not found.");
+            return;
+        }
+
+        StringBuilder report = new StringBuilder();
+
+        report.append("                 JMMS HARDWARE\n");
+        report.append("              STOCK TRANSFER REPORT\n");
+        report.append("============================================================\n\n");
+
+        report.append("Transfer No.       : ").append(rs.getString("transfer_no")).append("\n");
+        report.append("Transfer Date      : ").append(rs.getTimestamp("transfer_date")).append("\n");
+        report.append("Source Warehouse   : ").append(rs.getString("source_warehouse")).append("\n");
+        report.append("Destination        : ").append(rs.getString("destination_warehouse")).append("\n");
+        report.append("Requested By       : ").append(rs.getString("requested_by")).append("\n");
+        report.append("Approved By        : ").append(rs.getString("approved_by")).append("\n");
+        report.append("Status             : ").append(rs.getString("status")).append("\n");
+        report.append("Remarks            : ").append(rs.getString("remarks")).append("\n\n");
+
+        rs.close();
+
+        report.append("TRANSFERRED PRODUCTS\n");
+        report.append("------------------------------------------------------------\n");
+
+        report.append(String.format(
+            "%-15s %-22s %8s %12s %12s%n",
+            "Product Code", "Product Name", "Quantity", "Unit Cost", "Subtotal"
+        ));
+
+        report.append("------------------------------------------------------------\n");
+
+        itemsPst.setString(1, transferNo);
+
+        ResultSet itemsRs = itemsPst.executeQuery();
+
+        java.math.BigDecimal grandTotal = java.math.BigDecimal.ZERO;
+
+        while (itemsRs.next()) {
+
+            java.math.BigDecimal subtotal = itemsRs.getBigDecimal("subtotal");
+
+            report.append(String.format(
+                "%-15s %-22s %8d %12.2f %12.2f%n",
+                itemsRs.getString("product_code"),
+                itemsRs.getString("product_name"),
+                itemsRs.getInt("quantity"),
+                itemsRs.getBigDecimal("unit_cost"),
+                subtotal
+            ));
+
+            if (subtotal != null) {
+                grandTotal = grandTotal.add(subtotal);
+            }
+        }
+
+        itemsRs.close();
+
+        report.append("------------------------------------------------------------\n");
+        report.append(String.format("%-59s %12.2f%n", "GRAND TOTAL:", grandTotal));
+        report.append("\n\n");
+
+        report.append("Prepared By: ____________________\n\n");
+        report.append("Approved By: ____________________\n\n");
+        report.append("Received By: ____________________\n");
+
+        // Create preview window
+        javax.swing.JTextArea previewArea = new javax.swing.JTextArea(
+            report.toString());
+
+        previewArea.setFont(new java.awt.Font(
+            "Monospaced", java.awt.Font.PLAIN, 13));
+
+        previewArea.setEditable(false);
+        previewArea.setMargin(new java.awt.Insets(25, 25, 25, 25));
+
+        javax.swing.JFrame previewFrame = new javax.swing.JFrame(
+            "Stock Transfer Report Preview - " + transferNo);
+
+        previewFrame.setDefaultCloseOperation(
+            javax.swing.JFrame.DISPOSE_ON_CLOSE);
+
+        previewFrame.add(new javax.swing.JScrollPane(previewArea));
+        previewFrame.setSize(850, 650);
+        previewFrame.setLocationRelativeTo(this);
+        previewFrame.setVisible(true);
+
+    } catch (SQLException e) {
+
+        JOptionPane.showMessageDialog(this,
+            "Error generating document preview: " + e.getMessage());
+    }
+}
+    private void loadRejectedTransfers() {
+
+    DefaultTableModel model =
+        (DefaultTableModel) tblRejectedTransfers.getModel();
+
+    model.setRowCount(0);
+
+    String sql =
+        "SELECT st.transfer_no, st.transfer_date, " +
+        "ws.warehouse_name AS source_warehouse, " +
+        "wd.warehouse_name AS destination_warehouse, " +
+        "st.total_products, st.requested_by, " +
+        "st.approved_by, st.status " +
+        "FROM stock_transfers st " +
+        "INNER JOIN warehouses ws " +
+        "ON st.source_warehouse_id = ws.warehouse_id " +
+        "INNER JOIN warehouses wd " +
+        "ON st.destination_warehouse_id = wd.warehouse_id " +
+        "WHERE st.status = 'REJECTED' " +
+        "ORDER BY st.transfer_date DESC";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement pst = conn.prepareStatement(sql);
+         ResultSet rs = pst.executeQuery()) {
+
+        while (rs.next()) {
+
+            model.addRow(new Object[]{
+                rs.getString("transfer_no"),
+                rs.getTimestamp("transfer_date"),
+                rs.getString("source_warehouse"),
+                rs.getString("destination_warehouse"),
+                rs.getInt("total_products"),
+                rs.getString("requested_by"),
+                rs.getString("approved_by"),
+                rs.getString("status")
+            });
+        }
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this,
+            "Error loading rejected transfers: " + e.getMessage());
+    }
+}
+    private void printStockTransferReport(String transferNo) {
+
+    String headerSql =
+        "SELECT st.transfer_no, st.transfer_date, " +
+        "ws.warehouse_name AS source_warehouse, " +
+        "wd.warehouse_name AS destination_warehouse, " +
+        "st.requested_by, st.approved_by, st.status, st.remarks " +
+        "FROM stock_transfers st " +
+        "INNER JOIN warehouses ws " +
+        "ON st.source_warehouse_id = ws.warehouse_id " +
+        "INNER JOIN warehouses wd " +
+        "ON st.destination_warehouse_id = wd.warehouse_id " +
+        "WHERE st.transfer_no = ?";
+
+    String itemsSql =
+        "SELECT p.product_code, p.product_name, " +
+        "sti.quantity, sti.received_quantity, " +
+        "sti.unit_cost, sti.subtotal " +
+        "FROM stock_transfer_items sti " +
+        "INNER JOIN stock_transfers st " +
+        "ON sti.transfer_id = st.transfer_id " +
+        "INNER JOIN products p " +
+        "ON sti.product_id = p.product_id " +
+        "WHERE st.transfer_no = ?";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement headerPst =
+             conn.prepareStatement(headerSql);
+         PreparedStatement itemsPst =
+             conn.prepareStatement(itemsSql)) {
+
+        headerPst.setString(1, transferNo);
+
+        ResultSet headerRs = headerPst.executeQuery();
+
+        if (!headerRs.next()) {
+            JOptionPane.showMessageDialog(this,
+                "Transfer record not found.");
+            return;
+        }
+
+        StringBuilder report = new StringBuilder();
+
+        report.append("JMMS HARDWARE\n");
+        report.append("STOCK TRANSFER REPORT\n");
+        report.append("============================================\n\n");
+
+        report.append("Transfer No.: ")
+              .append(headerRs.getString("transfer_no")).append("\n");
+
+        report.append("Transfer Date: ")
+              .append(headerRs.getTimestamp("transfer_date")).append("\n");
+
+        report.append("Source Warehouse: ")
+              .append(headerRs.getString("source_warehouse")).append("\n");
+
+        report.append("Destination Warehouse: ")
+              .append(headerRs.getString("destination_warehouse")).append("\n");
+
+        report.append("Requested By: ")
+              .append(headerRs.getString("requested_by")).append("\n");
+
+        report.append("Approved By: ")
+              .append(headerRs.getString("approved_by")).append("\n");
+
+        report.append("Status: ")
+              .append(headerRs.getString("status")).append("\n");
+
+        report.append("Remarks: ")
+              .append(headerRs.getString("remarks")).append("\n\n");
+
+        report.append("TRANSFERRED PRODUCTS\n");
+        report.append("--------------------------------------------------\n");
+
+        headerRs.close();
+
+        itemsPst.setString(1, transferNo);
+
+        ResultSet itemsRs = itemsPst.executeQuery();
+
+        report.append(String.format(
+            "%-15s %-20s %8s %10s %12s%n",
+            "Product Code", "Product Name",
+            "Quantity", "Unit Cost", "Subtotal"
+        ));
+
+        report.append("--------------------------------------------------\n");
+
+        while (itemsRs.next()) {
+
+            report.append(String.format(
+                "%-15s %-20s %8d %10.2f %12.2f%n",
+                itemsRs.getString("product_code"),
+                itemsRs.getString("product_name"),
+                itemsRs.getInt("quantity"),
+                itemsRs.getBigDecimal("unit_cost"),
+                itemsRs.getBigDecimal("subtotal")
+            ));
+
+        }
+
+        itemsRs.close();
+
+        report.append("\n============================================\n");
+        report.append("END OF STOCK TRANSFER REPORT\n");
+
+        javax.swing.JTextArea textArea =
+            new javax.swing.JTextArea(report.toString());
+
+        textArea.setFont(new java.awt.Font(
+            "Monospaced", java.awt.Font.PLAIN, 10));
+
+        textArea.setEditable(false);
+
+        try {
+            boolean printed = textArea.print(
+                new MessageFormat("JMMS Hardware - Stock Transfer Report"),
+                new MessageFormat("Page {0}")
+            );
+
+            if (printed) {
+                JOptionPane.showMessageDialog(this,
+                    "Stock transfer report printed successfully.");
+            }
+
+        } catch (PrinterException e) {
+            JOptionPane.showMessageDialog(this,
+                "Printing failed: " + e.getMessage());
+        }
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this,
+            "Error generating report: " + e.getMessage());
+    }
+}
+    private void loadCompletedTransfers() {
+
+    DefaultTableModel model =
+        (DefaultTableModel) tblCompletedTransfers.getModel();
+
+    model.setRowCount(0);
+
+    String sql =
+        "SELECT st.transfer_no, st.transfer_date, " +
+        "ws.warehouse_name AS source_warehouse, " +
+        "wd.warehouse_name AS destination_warehouse, " +
+        "st.total_products, st.requested_by, " +
+        "st.approved_by, st.status " +
+        "FROM stock_transfers st " +
+        "INNER JOIN warehouses ws " +
+        "ON st.source_warehouse_id = ws.warehouse_id " +
+        "INNER JOIN warehouses wd " +
+        "ON st.destination_warehouse_id = wd.warehouse_id " +
+        "WHERE st.status = 'COMPLETED' " +
+        "ORDER BY st.transfer_date DESC";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement pst = conn.prepareStatement(sql);
+         ResultSet rs = pst.executeQuery()) {
+
+        while (rs.next()) {
+
+            model.addRow(new Object[]{
+                rs.getString("transfer_no"),
+                rs.getTimestamp("transfer_date"),
+                rs.getString("source_warehouse"),
+                rs.getString("destination_warehouse"),
+                rs.getInt("total_products"),
+                rs.getString("requested_by"),
+                rs.getString("approved_by"),
+                rs.getString("status")
+            });
+        }
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this,
+            "Error loading completed transfers: " + e.getMessage());
+    }
+}
+    private void loadInTransitTransfers() {
+
+    DefaultTableModel model =
+        (DefaultTableModel) tblInTransitTransfers.getModel();
+
+    model.setRowCount(0);
+
+    String sql =
+        "SELECT st.transfer_no, st.transfer_date, " +
+        "ws.warehouse_name AS source_warehouse, " +
+        "wd.warehouse_name AS destination_warehouse, " +
+        "st.total_products, st.requested_by, " +
+        "st.approved_by, st.status " +
+        "FROM stock_transfers st " +
+        "INNER JOIN warehouses ws " +
+        "ON st.source_warehouse_id = ws.warehouse_id " +
+        "INNER JOIN warehouses wd " +
+        "ON st.destination_warehouse_id = wd.warehouse_id " +
+        "WHERE st.status = 'IN TRANSIT' " +
+        "ORDER BY st.transfer_date DESC";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement pst = conn.prepareStatement(sql);
+         ResultSet rs = pst.executeQuery()) {
+
+        while (rs.next()) {
+
+            model.addRow(new Object[]{
+                rs.getString("transfer_no"),
+                rs.getTimestamp("transfer_date"),
+                rs.getString("source_warehouse"),
+                rs.getString("destination_warehouse"),
+                rs.getInt("total_products"),
+                rs.getString("requested_by"),
+                rs.getString("approved_by"),
+                rs.getString("status")
+            });
+        }
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this,
+            "Error loading in-transit transfers: " + e.getMessage());
+    }
+}
+    public void loadStockTransfers() {
+
+    DefaultTableModel model =
+        (DefaultTableModel) tblStockTransfers.getModel();
+
+    model.setRowCount(0);
+
+    String sql = "SELECT "
+        + "st.transfer_no, "
+        + "st.transfer_date, "
+        + "st.source_warehouse_id, "
+        + "st.destination_warehouse_id, "
+        + "COUNT(DISTINCT sti.product_id) AS total_products, "
+        + "st.requested_by, "
+        + "st.approved_by, "
+        + "st.status, "
+        + "st.remarks "
+        + "FROM stock_transfers st "
+        + "LEFT JOIN stock_transfer_items sti "
+        + "ON st.transfer_id = sti.transfer_id "
+        + "WHERE st.status <> 'DRAFT' "
+        + "GROUP BY st.transfer_id "
+        + "ORDER BY st.transfer_id DESC";
+
+    try (
+        Connection conn = DBConnection.getConnection();
+        PreparedStatement pst = conn.prepareStatement(sql);
+        ResultSet rs = pst.executeQuery()
+    ) {
+
+        while (rs.next()) {
+
+            Object[] row = {
+                rs.getString("transfer_no"),
+                rs.getTimestamp("transfer_date"),
+                rs.getInt("source_warehouse_id"),
+                rs.getInt("destination_warehouse_id"),
+                rs.getInt("total_products"),
+                rs.getString("requested_by"),
+                rs.getString("approved_by"),
+                rs.getString("status"),
+                rs.getString("remarks")
+            };
+
+            model.addRow(row);
+        }
+
+    } catch (SQLException ex) {
+
+        JOptionPane.showMessageDialog(
+            this,
+            "Unable to load stock transfers:\n" + ex.getMessage(),
+            "Database Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+
+        ex.printStackTrace();
+    }
+}
+    public void loadDraftTransfers() {
+
+    DefaultTableModel model =
+        (DefaultTableModel) tblDraftTransfers.getModel();
+
+    model.setRowCount(0);
+
+    String sql = "SELECT "
+            + "st.transfer_no, "
+            + "st.transfer_date, "
+            + "ws.warehouse_name AS source_warehouse, "
+            + "wd.warehouse_name AS destination_warehouse, "
+            + "COUNT(DISTINCT sti.product_id) AS total_products, "
+            + "st.requested_by, "
+            + "st.remarks, "
+            + "st.status "
+            + "FROM stock_transfers st "
+            + "LEFT JOIN warehouses ws "
+            + "ON st.source_warehouse_id = ws.warehouse_id "
+            + "LEFT JOIN warehouses wd "
+            + "ON st.destination_warehouse_id = wd.warehouse_id "
+            + "LEFT JOIN stock_transfer_items sti "
+            + "ON st.transfer_id = sti.transfer_id "
+            + "WHERE st.status = 'DRAFT' "
+            + "GROUP BY st.transfer_id "
+            + "ORDER BY st.transfer_id DESC";
+
+    try (
+        Connection conn = DBConnection.getConnection();
+        PreparedStatement pst = conn.prepareStatement(sql);
+        ResultSet rs = pst.executeQuery()
+    ) {
+
+        while (rs.next()) {
+
+            Object[] row = {
+                rs.getString("transfer_no"),
+                rs.getTimestamp("transfer_date"),
+                rs.getString("source_warehouse"),
+                rs.getString("destination_warehouse"),
+                rs.getInt("total_products"),
+                rs.getString("requested_by"),
+                rs.getString("remarks"),
+                rs.getString("status")
+            };
+
+            model.addRow(row);
+        }
+
+    } catch (SQLException ex) {
+
+        JOptionPane.showMessageDialog(this,
+            "Unable to load draft transfers:\n" + ex.getMessage(),
+            "Database Error",
+            JOptionPane.ERROR_MESSAGE);
+
+        ex.printStackTrace();
+    }
+}
+    private void loadApprovedTransfers() {
+
+    DefaultTableModel model =
+        (DefaultTableModel) tblApprovedTransfers.getModel();
+
+    model.setRowCount(0);
+
+    String sql =
+        "SELECT st.transfer_no, st.transfer_date, " +
+        "ws.warehouse_name AS source_warehouse, " +
+        "wd.warehouse_name AS destination_warehouse, " +
+        "st.total_products, st.requested_by, " +
+        "st.approved_by, st.status " +
+        "FROM stock_transfers st " +
+        "INNER JOIN warehouses ws " +
+        "ON st.source_warehouse_id = ws.warehouse_id " +
+        "INNER JOIN warehouses wd " +
+        "ON st.destination_warehouse_id = wd.warehouse_id " +
+        "WHERE st.status = 'APPROVED' " +
+        "ORDER BY st.transfer_date DESC";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement pst = conn.prepareStatement(sql);
+         ResultSet rs = pst.executeQuery()) {
+
+        while (rs.next()) {
+
+            model.addRow(new Object[]{
+                rs.getString("transfer_no"),
+                rs.getTimestamp("transfer_date"),
+                rs.getString("source_warehouse"),
+                rs.getString("destination_warehouse"),
+                rs.getInt("total_products"),
+                rs.getString("requested_by"),
+                rs.getString("approved_by"),
+                rs.getString("status")
+            });
+        }
+
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this,
+            "Error loading approved transfers: " + e.getMessage());
+    }
+}
+    private void setupDraftTable() {
+
+    DefaultTableModel model = new DefaultTableModel(
+        new Object[]{
+            "Transfer No.",
+            "Transfer Date",
+            "Source Warehouse",
+            "Destination Warehouse",
+            "No. of Products",
+            "Requested By",
+            "Remarks",
+            "Status"
+        }, 0
+    ) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+
+    tblDraftTransfers.setModel(model);
+}
+    private void loadPendingTransfers() {
+
+    DefaultTableModel model =
+        (DefaultTableModel) tblPendingTransfers.getModel();
+
+    model.setRowCount(0);
+
+    String sql = "SELECT "
+            + "st.transfer_no, "
+            + "st.transfer_date, "
+            + "st.source_warehouse_id, "
+            + "st.destination_warehouse_id, "
+            + "COUNT(DISTINCT sti.product_id) AS total_products, "
+            + "st.requested_by, "
+            + "st.approved_by "
+            + "FROM stock_transfers st "
+            + "LEFT JOIN stock_transfer_items sti "
+            + "ON st.transfer_id = sti.transfer_id "
+            + "WHERE st.status = 'PENDING' "
+            + "GROUP BY st.transfer_id "
+            + "ORDER BY st.transfer_date DESC";
+
+    try (
+        Connection conn = DBConnection.getConnection();
+        PreparedStatement pst = conn.prepareStatement(sql);
+        ResultSet rs = pst.executeQuery()
+    ) {
+
+        while (rs.next()) {
+
+            Object[] row = {
+                rs.getString("transfer_no"),
+                rs.getTimestamp("transfer_date"),
+                rs.getInt("source_warehouse_id"),
+                rs.getInt("destination_warehouse_id"),
+                rs.getInt("total_products"),
+                rs.getString("requested_by"),
+                rs.getString("approved_by")
+            };
+
+            model.addRow(row);
+        }
+
+    } catch (SQLException ex) {
+
+        JOptionPane.showMessageDialog(
+            this,
+            "Error loading pending transfers: "
+            + ex.getMessage()
+        );
+
+        ex.printStackTrace();
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -28,120 +674,544 @@ public class StockTransfer extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jPanel1 = new javax.swing.JPanel();
-        sidebarPanel1 = new javax.swing.JPanel();
-        btndashboard1 = new javax.swing.JButton();
-        btnPRODUCTS2 = new javax.swing.JButton();
-        btnSUPPLIERS2 = new javax.swing.JButton();
-        btnREPORTS2 = new javax.swing.JButton();
-        btnusers1 = new javax.swing.JButton();
-        btnSignout1 = new javax.swing.JButton();
-        lblTitle2 = new javax.swing.JLabel();
-        datetimePanel1 = new javax.swing.JPanel();
-        lblClock1 = new javax.swing.JLabel();
-        lblDateTimeTitle1 = new javax.swing.JLabel();
-        lbldate1 = new javax.swing.JLabel();
-        clock1 = new javax.swing.JLabel();
-        lblSignedinas1 = new javax.swing.JLabel();
-        lblUsername1 = new javax.swing.JLabel();
-        btnstockdjustment1 = new javax.swing.JButton();
-        btngoodsreceiving1 = new javax.swing.JButton();
-        btnstockissuance1 = new javax.swing.JButton();
-        btnastocktransfer1 = new javax.swing.JButton();
-        lblSubtitle2 = new javax.swing.JLabel();
-        lblSubtitle7 = new javax.swing.JLabel();
+        jPanel2 = new javax.swing.JPanel();
+        jTabbedPane1 = new javax.swing.JTabbedPane();
+        jPanel3 = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblStockTransfers = new javax.swing.JTable();
+        jButton9 = new javax.swing.JButton();
+        jPanel4 = new javax.swing.JPanel();
+        jScrollPane7 = new javax.swing.JScrollPane();
+        tblDraftTransfers = new javax.swing.JTable();
+        editDraft = new javax.swing.JButton();
+        jButton10 = new javax.swing.JButton();
+        jPanel5 = new javax.swing.JPanel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        tblPendingTransfers = new javax.swing.JTable();
+        jPanel6 = new javax.swing.JPanel();
+        jScrollPane8 = new javax.swing.JScrollPane();
+        tblApprovedTransfers = new javax.swing.JTable();
+        jPanel7 = new javax.swing.JPanel();
         jScrollPane9 = new javax.swing.JScrollPane();
-        tblmovements1 = new javax.swing.JTable();
-        lblSubtitle8 = new javax.swing.JLabel();
-        lblSubtitle9 = new javax.swing.JLabel();
-        lblSubtitle10 = new javax.swing.JLabel();
+        tblInTransitTransfers = new javax.swing.JTable();
+        jPanel8 = new javax.swing.JPanel();
+        jScrollPane10 = new javax.swing.JScrollPane();
+        tblRejectedTransfers = new javax.swing.JTable();
+        jPanel9 = new javax.swing.JPanel();
+        jScrollPane11 = new javax.swing.JScrollPane();
+        tblCompletedTransfers = new javax.swing.JTable();
+        jLabel7 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        jLabel9 = new javax.swing.JLabel();
+        jLabel10 = new javax.swing.JLabel();
+        jLabel11 = new javax.swing.JLabel();
+        jSeparator2 = new javax.swing.JSeparator();
+        jButton7 = new javax.swing.JButton();
+        jButton8 = new javax.swing.JButton();
+        sidebarPanel = new javax.swing.JPanel();
+        btndashboard = new javax.swing.JButton();
+        btnPRODUCTS1 = new javax.swing.JButton();
+        btnSUPPLIERS1 = new javax.swing.JButton();
+        btnREPORTS1 = new javax.swing.JButton();
+        btnusers = new javax.swing.JButton();
+        btnSignout = new javax.swing.JButton();
+        lblTitle1 = new javax.swing.JLabel();
+        datetimePanel = new javax.swing.JPanel();
+        lblClock = new javax.swing.JLabel();
+        lblDateTimeTitle = new javax.swing.JLabel();
+        lbldate = new javax.swing.JLabel();
+        clock = new javax.swing.JLabel();
+        lblSignedinas = new javax.swing.JLabel();
+        lblUsername = new javax.swing.JLabel();
+        btnstockdjustment = new javax.swing.JButton();
+        btngoodsreceiving = new javax.swing.JButton();
+        btnstockissuance = new javax.swing.JButton();
+        btnastocktransfer = new javax.swing.JButton();
+        lblSubtitle1 = new javax.swing.JLabel();
+        lblSubtitle3 = new javax.swing.JLabel();
+        jScrollPane12 = new javax.swing.JScrollPane();
+        tblmovements = new javax.swing.JTable();
+        lblSubtitle4 = new javax.swing.JLabel();
+        lblSubtitle5 = new javax.swing.JLabel();
+        lblSubtitle6 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        sidebarPanel1.setBackground(new java.awt.Color(51, 153, 255));
-        sidebarPanel1.setMinimumSize(new java.awt.Dimension(250, 0));
+        tblStockTransfers.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Transfer no.", "Transfer Date", "Source Warehouse", "Destination Warehouse", "Number of Products", "Requested By", "Approved By", "STATUS", "Remarks"
+            }
+        ));
+        jScrollPane1.setViewportView(tblStockTransfers);
+        if (tblStockTransfers.getColumnModel().getColumnCount() > 0) {
+            tblStockTransfers.getColumnModel().getColumn(6).setHeaderValue("Approved By");
+        }
 
-        btndashboard1.setText("DASHBOARD");
-        btndashboard1.setFocusPainted(false);
-        btndashboard1.setMargin(new java.awt.Insets(5, 12, 5, 5));
-        btndashboard1.setPreferredSize(new java.awt.Dimension(220, 40));
+        jButton9.setText("Status");
+        jButton9.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton9ActionPerformed(evt);
+            }
+        });
 
-        btnPRODUCTS2.setText("PRODUCTS");
-
-        btnSUPPLIERS2.setText("SUPPLIERS");
-        btnSUPPLIERS2.addActionListener(this::btnSUPPLIERS2ActionPerformed);
-
-        btnREPORTS2.setText("REPORTS");
-        btnREPORTS2.addActionListener(this::btnREPORTS2ActionPerformed);
-
-        btnusers1.setText("USERS");
-        btnusers1.addActionListener(this::btnusers1ActionPerformed);
-
-        btnSignout1.setText("SIGN OUT");
-        btnSignout1.addActionListener(this::btnSignout1ActionPerformed);
-
-        lblTitle2.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
-        lblTitle2.setText("JMMS_Hardware");
-        lblTitle2.setPreferredSize(new java.awt.Dimension(250, 32));
-
-        datetimePanel1.setPreferredSize(new java.awt.Dimension(230, 125));
-
-        lblDateTimeTitle1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        lblDateTimeTitle1.setText("Date and Time:");
-
-        lbldate1.setText("date");
-
-        clock1.setText("time");
-
-        javax.swing.GroupLayout datetimePanel1Layout = new javax.swing.GroupLayout(datetimePanel1);
-        datetimePanel1.setLayout(datetimePanel1Layout);
-        datetimePanel1Layout.setHorizontalGroup(
-            datetimePanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(datetimePanel1Layout.createSequentialGroup()
+        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(datetimePanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(lblClock1)
-                    .addComponent(lblDateTimeTitle1, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(clock1, javax.swing.GroupLayout.DEFAULT_SIZE, 202, Short.MAX_VALUE)
-                    .addComponent(lbldate1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 842, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jButton9)
+                .addGap(23, 23, 23))
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 618, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jButton9)
+                .addContainerGap())
+        );
+
+        jTabbedPane1.addTab("All", jPanel3);
+
+        tblDraftTransfers.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Transfer no.", "Transfer Date", "Source Warehouse", "Destination Warehouse", "Number of Products", "Requested By", "STATUS", "Remarks"
+            }
+        ));
+        jScrollPane7.setViewportView(tblDraftTransfers);
+
+        editDraft.setText("Edit");
+        editDraft.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                editDraftActionPerformed(evt);
+            }
+        });
+
+        jButton10.setText("Delete");
+        jButton10.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton10ActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
+        jPanel4.setLayout(jPanel4Layout);
+        jPanel4Layout.setHorizontalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane7, javax.swing.GroupLayout.DEFAULT_SIZE, 836, Short.MAX_VALUE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(editDraft)
+                        .addGap(15, 15, 15)
+                        .addComponent(jButton10)))
+                .addContainerGap())
+        );
+        jPanel4Layout.setVerticalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addComponent(jScrollPane7, javax.swing.GroupLayout.PREFERRED_SIZE, 328, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 20, Short.MAX_VALUE)
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(editDraft)
+                    .addComponent(jButton10)))
+        );
+
+        jTabbedPane1.addTab("Draft", jPanel4);
+
+        tblPendingTransfers.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Transfer No.", "Transfer Date", "Source Warehouse", "Destination Warehouse", "No. of Products", "Requested By", "Approved By"
+            }
+        ));
+        jScrollPane3.setViewportView(tblPendingTransfers);
+
+        javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
+        jPanel5.setLayout(jPanel5Layout);
+        jPanel5Layout.setHorizontalGroup(
+            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel5Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 836, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+        jPanel5Layout.setVerticalGroup(
+            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel5Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 359, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
-        datetimePanel1Layout.setVerticalGroup(
-            datetimePanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(datetimePanel1Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(lblDateTimeTitle1, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lbldate1, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(clock1, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(72, 72, 72)
-                .addComponent(lblClock1))
+
+        jTabbedPane1.addTab("Pending Approval", jPanel5);
+
+        tblApprovedTransfers.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Transfer No.", "Transfer Date", "Source Warehouse", "Destination Warehouse", "No. of Products", "Requested By", "Approved By"
+            }
+        ));
+        jScrollPane8.setViewportView(tblApprovedTransfers);
+
+        javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
+        jPanel6.setLayout(jPanel6Layout);
+        jPanel6Layout.setHorizontalGroup(
+            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane8, javax.swing.GroupLayout.DEFAULT_SIZE, 836, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+        jPanel6Layout.setVerticalGroup(
+            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane8, javax.swing.GroupLayout.PREFERRED_SIZE, 359, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        lblSignedinas1.setText("Signed In As:");
+        jTabbedPane1.addTab("Approved", jPanel6);
 
-        lblUsername1.setText("name");
+        tblInTransitTransfers.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Transfer No.", "Transfer Date", "Source Warehouse", "Destination Warehouse", "No. of Products", "Requested By", "Approved By"
+            }
+        ));
+        jScrollPane9.setViewportView(tblInTransitTransfers);
 
-        btnstockdjustment1.setText("STOCK ADJUSTMENT");
-        btnstockdjustment1.addActionListener(this::btnstockdjustment1ActionPerformed);
+        javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
+        jPanel7.setLayout(jPanel7Layout);
+        jPanel7Layout.setHorizontalGroup(
+            jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 848, Short.MAX_VALUE)
+            .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel7Layout.createSequentialGroup()
+                    .addComponent(jScrollPane9, javax.swing.GroupLayout.DEFAULT_SIZE, 842, Short.MAX_VALUE)
+                    .addContainerGap()))
+        );
+        jPanel7Layout.setVerticalGroup(
+            jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 439, Short.MAX_VALUE)
+            .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel7Layout.createSequentialGroup()
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jScrollPane9, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+        );
 
-        btngoodsreceiving1.setText("GOODS RECEIVING");
-        btngoodsreceiving1.addActionListener(this::btngoodsreceiving1ActionPerformed);
+        jTabbedPane1.addTab("In-Transit", jPanel7);
 
-        btnstockissuance1.setText("STOCK ISSUANCE");
-        btnstockissuance1.addActionListener(this::btnstockissuance1ActionPerformed);
+        tblRejectedTransfers.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Transfer No.", "Transfer Date", "Source Warehouse", "Destination Warehouse", "No. of Products", "Requested By", "Approved By"
+            }
+        ));
+        jScrollPane10.setViewportView(tblRejectedTransfers);
 
-        btnastocktransfer1.setText("STOCK TRANSFER");
-        btnastocktransfer1.addActionListener(this::btnastocktransfer1ActionPerformed);
+        javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
+        jPanel8.setLayout(jPanel8Layout);
+        jPanel8Layout.setHorizontalGroup(
+            jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 848, Short.MAX_VALUE)
+            .addGroup(jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addComponent(jScrollPane10, javax.swing.GroupLayout.DEFAULT_SIZE, 848, Short.MAX_VALUE))
+        );
+        jPanel8Layout.setVerticalGroup(
+            jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 439, Short.MAX_VALUE)
+            .addGroup(jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel8Layout.createSequentialGroup()
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jScrollPane10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+        );
 
-        lblSubtitle2.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblSubtitle2.setText("Overview");
+        jTabbedPane1.addTab("Rejected", jPanel8);
 
-        lblSubtitle7.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblSubtitle7.setText("Registry");
+        tblCompletedTransfers.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Transfer No.", "Transfer Date", "Source Warehouse", "Destination Warehouse", "No. of Products", "Requested By", "Approved By"
+            }
+        ));
+        jScrollPane11.setViewportView(tblCompletedTransfers);
 
-        tblmovements1.setModel(new javax.swing.table.DefaultTableModel(
+        javax.swing.GroupLayout jPanel9Layout = new javax.swing.GroupLayout(jPanel9);
+        jPanel9.setLayout(jPanel9Layout);
+        jPanel9Layout.setHorizontalGroup(
+            jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 848, Short.MAX_VALUE)
+            .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addComponent(jScrollPane11, javax.swing.GroupLayout.DEFAULT_SIZE, 848, Short.MAX_VALUE))
+        );
+        jPanel9Layout.setVerticalGroup(
+            jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 439, Short.MAX_VALUE)
+            .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel9Layout.createSequentialGroup()
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jScrollPane11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+        );
+
+        jTabbedPane1.addTab("Completed", jPanel9);
+
+        jLabel7.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        jLabel7.setText("STOCK TRANSFER");
+
+        jLabel8.setForeground(new java.awt.Color(102, 102, 102));
+        jLabel8.setText("Correct the system quality when a physical count differs, or when stock must be written off for a documented reason.");
+
+        jLabel9.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
+        jLabel9.setForeground(new java.awt.Color(102, 102, 102));
+        jLabel9.setText("Transactions ");
+
+        jLabel10.setFont(new java.awt.Font("Segoe UI", 0, 10)); // NOI18N
+        jLabel10.setText("/");
+
+        jLabel11.setFont(new java.awt.Font("Segoe UI", 1, 10)); // NOI18N
+        jLabel11.setText("Stock Transfer");
+
+        jButton7.setText("Report");
+        jButton7.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton7ActionPerformed(evt);
+            }
+        });
+
+        jButton8.setText("+ New Transfer");
+        jButton8.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton8ActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jTabbedPane1, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(jPanel2Layout.createSequentialGroup()
+                                        .addGap(17, 17, 17)
+                                        .addComponent(jLabel9)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(jLabel10)
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addComponent(jLabel11))
+                                    .addGroup(jPanel2Layout.createSequentialGroup()
+                                        .addGap(6, 6, 6)
+                                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                                .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 629, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addGap(0, 0, Short.MAX_VALUE))
+                                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                                .addComponent(jLabel7)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                .addComponent(jButton7)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                                .addComponent(jButton8)))))
+                                .addGap(18, 18, 18))
+                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                .addComponent(jSeparator2, javax.swing.GroupLayout.PREFERRED_SIZE, 678, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 0, Short.MAX_VALUE)))))
+                .addContainerGap())
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(19, 19, 19)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel9)
+                    .addComponent(jLabel10)
+                    .addComponent(jLabel11))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jSeparator2, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGap(14, 14, 14)
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jButton7)
+                            .addComponent(jButton8)))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel7)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel8)
+                .addGap(12, 12, 12)
+                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 406, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        sidebarPanel.setBackground(new java.awt.Color(51, 153, 255));
+        sidebarPanel.setMinimumSize(new java.awt.Dimension(250, 0));
+
+        btndashboard.setText("DASHBOARD");
+        btndashboard.setFocusPainted(false);
+        btndashboard.setMargin(new java.awt.Insets(5, 12, 5, 5));
+        btndashboard.setPreferredSize(new java.awt.Dimension(220, 40));
+
+        btnPRODUCTS1.setText("PRODUCTS");
+
+        btnSUPPLIERS1.setText("SUPPLIERS");
+        btnSUPPLIERS1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSUPPLIERS1ActionPerformed(evt);
+            }
+        });
+
+        btnREPORTS1.setText("REPORTS");
+        btnREPORTS1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnREPORTS1ActionPerformed(evt);
+            }
+        });
+
+        btnusers.setText("USERS");
+        btnusers.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnusersActionPerformed(evt);
+            }
+        });
+
+        btnSignout.setText("SIGN OUT");
+        btnSignout.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSignoutActionPerformed(evt);
+            }
+        });
+
+        lblTitle1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblTitle1.setText("JMMS_Hardware");
+        lblTitle1.setPreferredSize(new java.awt.Dimension(250, 32));
+
+        datetimePanel.setPreferredSize(new java.awt.Dimension(230, 125));
+
+        lblDateTimeTitle.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblDateTimeTitle.setText("Date and Time:");
+
+        lbldate.setText("date");
+
+        clock.setText("time");
+
+        javax.swing.GroupLayout datetimePanelLayout = new javax.swing.GroupLayout(datetimePanel);
+        datetimePanel.setLayout(datetimePanelLayout);
+        datetimePanelLayout.setHorizontalGroup(
+            datetimePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(datetimePanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(datetimePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(lblClock)
+                    .addComponent(lblDateTimeTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(clock, javax.swing.GroupLayout.DEFAULT_SIZE, 202, Short.MAX_VALUE)
+                    .addComponent(lbldate, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        datetimePanelLayout.setVerticalGroup(
+            datetimePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(datetimePanelLayout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(lblDateTimeTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lbldate, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(clock, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(72, 72, 72)
+                .addComponent(lblClock))
+        );
+
+        lblSignedinas.setText("Signed In As:");
+
+        lblUsername.setText("name");
+
+        btnstockdjustment.setText("STOCK ADJUSTMENT");
+        btnstockdjustment.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnstockdjustmentActionPerformed(evt);
+            }
+        });
+
+        btngoodsreceiving.setText("GOODS RECEIVING");
+        btngoodsreceiving.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btngoodsreceivingActionPerformed(evt);
+            }
+        });
+
+        btnstockissuance.setText("STOCK ISSUANCE");
+        btnstockissuance.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnstockissuanceActionPerformed(evt);
+            }
+        });
+
+        btnastocktransfer.setText("STOCK TRANSFER");
+        btnastocktransfer.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnastocktransferActionPerformed(evt);
+            }
+        });
+
+        lblSubtitle1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSubtitle1.setText("Overview");
+
+        lblSubtitle3.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSubtitle3.setText("Registry");
+
+        tblmovements.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null, null},
                 {null, null, null, null, null, null, null},
@@ -152,115 +1222,98 @@ public class StockTransfer extends javax.swing.JFrame {
                 "Date", "Time", "StockMovement", "Product", "QTY", "Rack", "Employee"
             }
         ));
-        jScrollPane9.setViewportView(tblmovements1);
+        jScrollPane12.setViewportView(tblmovements);
 
-        lblSubtitle8.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblSubtitle8.setText("Admins");
+        lblSubtitle4.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSubtitle4.setText("Admins");
 
-        lblSubtitle9.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblSubtitle9.setText("Reports");
+        lblSubtitle5.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSubtitle5.setText("Reports");
 
-        lblSubtitle10.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblSubtitle10.setText("Inventory");
+        lblSubtitle6.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSubtitle6.setText("Inventory");
 
-        javax.swing.GroupLayout sidebarPanel1Layout = new javax.swing.GroupLayout(sidebarPanel1);
-        sidebarPanel1.setLayout(sidebarPanel1Layout);
-        sidebarPanel1Layout.setHorizontalGroup(
-            sidebarPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(sidebarPanel1Layout.createSequentialGroup()
+        javax.swing.GroupLayout sidebarPanelLayout = new javax.swing.GroupLayout(sidebarPanel);
+        sidebarPanel.setLayout(sidebarPanelLayout);
+        sidebarPanelLayout.setHorizontalGroup(
+            sidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(sidebarPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(sidebarPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle2, javax.swing.GroupLayout.PREFERRED_SIZE, 281, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblSubtitle2)
-                    .addComponent(lblSubtitle7)
-                    .addGroup(sidebarPanel1Layout.createSequentialGroup()
-                        .addGroup(sidebarPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(sidebarPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(datetimePanel1, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE)
-                                .addComponent(btnusers1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnastocktransfer1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnstockdjustment1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnREPORTS2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnSUPPLIERS2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnPRODUCTS2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btndashboard1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnstockissuance1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btngoodsreceiving1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                            .addComponent(btnSignout1, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblSignedinas1, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblUsername1, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblSubtitle8)
-                            .addComponent(lblSubtitle9)
-                            .addComponent(lblSubtitle10))
+                .addGroup(sidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle1, javax.swing.GroupLayout.PREFERRED_SIZE, 281, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblSubtitle1)
+                    .addComponent(lblSubtitle3)
+                    .addGroup(sidebarPanelLayout.createSequentialGroup()
+                        .addGroup(sidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(sidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(datetimePanel, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE)
+                                .addComponent(btnusers, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnastocktransfer, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnstockdjustment, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnREPORTS1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnSUPPLIERS1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnPRODUCTS1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btndashboard, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnstockissuance, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btngoodsreceiving, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addComponent(btnSignout, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblSignedinas, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblSubtitle4)
+                            .addComponent(lblSubtitle5)
+                            .addComponent(lblSubtitle6))
                         .addGap(18, 18, 18)
-                        .addComponent(jScrollPane9, javax.swing.GroupLayout.PREFERRED_SIZE, 601, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(jScrollPane12, javax.swing.GroupLayout.PREFERRED_SIZE, 601, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(0, 0, Short.MAX_VALUE))
         );
-        sidebarPanel1Layout.setVerticalGroup(
-            sidebarPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(sidebarPanel1Layout.createSequentialGroup()
+        sidebarPanelLayout.setVerticalGroup(
+            sidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(sidebarPanelLayout.createSequentialGroup()
                 .addGap(5, 5, 5)
-                .addComponent(lblTitle2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblTitle1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblSubtitle2)
+                .addComponent(lblSubtitle1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btndashboard1, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btndashboard, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblSubtitle7)
-                .addGroup(sidebarPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(sidebarPanel1Layout.createSequentialGroup()
+                .addComponent(lblSubtitle3)
+                .addGroup(sidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(sidebarPanelLayout.createSequentialGroup()
                         .addGap(2, 2, 2)
-                        .addComponent(btnPRODUCTS2, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnPRODUCTS1, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnSUPPLIERS2, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnSUPPLIERS1, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(lblSubtitle10)
+                        .addComponent(lblSubtitle6)
                         .addGap(4, 4, 4)
-                        .addComponent(btngoodsreceiving1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btngoodsreceiving, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnstockissuance1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnstockissuance, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnastocktransfer1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnastocktransfer, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnstockdjustment1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnstockdjustment, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lblSubtitle9)
+                        .addComponent(lblSubtitle5)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnREPORTS2, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnREPORTS1, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lblSubtitle8)
+                        .addComponent(lblSubtitle4)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnusers1, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnusers, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(datetimePanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(datetimePanel, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lblSignedinas1)
+                        .addComponent(lblSignedinas)
                         .addGap(34, 34, 34)
-                        .addComponent(lblUsername1, javax.swing.GroupLayout.PREFERRED_SIZE, 18, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 18, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(24, 24, 24)
-                        .addComponent(btnSignout1)
+                        .addComponent(btnSignout)
                         .addContainerGap())
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, sidebarPanel1Layout.createSequentialGroup()
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, sidebarPanelLayout.createSequentialGroup()
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jScrollPane9)
+                        .addComponent(jScrollPane12)
                         .addGap(14, 14, 14))))
-        );
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(sidebarPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(960, Short.MAX_VALUE))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(sidebarPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -268,50 +1321,309 @@ public class StockTransfer extends javax.swing.JFrame {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addComponent(sidebarPanel, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(sidebarPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnSUPPLIERS2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSUPPLIERS2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnSUPPLIERS2ActionPerformed
+    private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton8ActionPerformed
+    CreateStockTransfer form = new CreateStockTransfer(this, null);
+    form.setLocationRelativeTo(this);
+    form.setVisible(true);
+    }//GEN-LAST:event_jButton8ActionPerformed
 
-    private void btnREPORTS2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnREPORTS2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnREPORTS2ActionPerformed
+    private void editDraftActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_editDraftActionPerformed
+        int selectedRow = tblDraftTransfers.getSelectedRow();
 
-    private void btnusers1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnusers1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnusers1ActionPerformed
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(this,
+                "Please select a draft to edit.");
+            return;
+        }
 
-    private void btnSignout1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSignout1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnSignout1ActionPerformed
+        // Convert selected row to model index
+        int modelRow =
+        tblDraftTransfers.convertRowIndexToModel(selectedRow);
 
-    private void btnstockdjustment1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnstockdjustment1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnstockdjustment1ActionPerformed
+        // Get Transfer No from column 0
+        String transferNo =
+        tblDraftTransfers.getModel()
+        .getValueAt(modelRow, 0).toString();
 
-    private void btngoodsreceiving1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btngoodsreceiving1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btngoodsreceiving1ActionPerformed
+        // Open selected draft
+        CreateStockTransfer form =
+        new CreateStockTransfer(this, transferNo);
 
-    private void btnstockissuance1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnstockissuance1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnstockissuance1ActionPerformed
+        form.setLocationRelativeTo(this);
+        form.setVisible(true);
+    }//GEN-LAST:event_editDraftActionPerformed
 
-    private void btnastocktransfer1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnastocktransfer1ActionPerformed
+    private void jButton9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton9ActionPerformed
+
+        int selectedRow = tblStockTransfers.getSelectedRow();
+
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(this,
+                "Please select a stock transfer first.");
+            return;
+        }
+
+        int modelRow =
+        tblStockTransfers.convertRowIndexToModel(selectedRow);
+
+        String transferNo = tblStockTransfers.getModel()
+        .getValueAt(modelRow, 0).toString();
+
+        String currentStatus = tblStockTransfers.getModel()
+        .getValueAt(modelRow, 7).toString();
+
+        // Available status options
+        String[] statuses;
+
+        if (currentStatus.equals("PENDING")) {
+            statuses = new String[]{"APPROVED", "REJECTED"};
+        }else if (currentStatus.equals("APPROVED")) {
+            statuses = new String[]{"IN TRANSIT", "CANCELLED"};
+        } else if (currentStatus.equals("IN TRANSIT")) {
+            statuses = new String[]{"COMPLETED", "CANCELLED"};
+        } else {
+            JOptionPane.showMessageDialog(this,
+                "This transfer cannot be updated.\nCurrent status: "
+                + currentStatus);
+            return;
+        }
+
+        JComboBox<String> cmbStatus = new JComboBox<>(statuses);
+
+        int choice = JOptionPane.showConfirmDialog(
+            this,
+            new Object[]{
+                "Transfer No: " + transferNo,
+                "Current Status: " + currentStatus,
+                "Select New Status:",
+                cmbStatus
+            },
+            "Update Transfer Status",
+            JOptionPane.OK_CANCEL_OPTION,
+            JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (choice != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        String newStatus = cmbStatus.getSelectedItem().toString();
+
+        int confirm = JOptionPane.showConfirmDialog(this,
+            "Change status from " + currentStatus +
+            " to " + newStatus + "?",
+            "Confirm Status Update",
+            JOptionPane.YES_NO_OPTION);
+
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        String sql =
+        "UPDATE stock_transfers SET status = ? " +
+        "WHERE transfer_no = ? AND status = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+            PreparedStatement pst = conn.prepareStatement(sql)) {
+
+            pst.setString(1, newStatus);
+            pst.setString(2, transferNo);
+            pst.setString(3, currentStatus);
+
+            int updated = pst.executeUpdate();
+
+            if (updated > 0) {
+
+                JOptionPane.showMessageDialog(this,
+                    "Transfer status updated successfully!\n" +
+                    "New Status: " + newStatus);
+
+                loadStockTransfers();
+                loadDraftTransfers();
+                loadDraftTransfers();
+    loadApprovedTransfers();
+    loadInTransitTransfers();
+    loadRejectedTransfers();
+    loadCompletedTransfers();
+
+            } else {
+                JOptionPane.showMessageDialog(this,
+                    "Status update failed. Please refresh the table.");
+            }
+
+        } catch (SQLException e) {
+
+            JOptionPane.showMessageDialog(this,
+                "Error updating status: " + e.getMessage());
+        }
+    }//GEN-LAST:event_jButton9ActionPerformed
+
+    private void jButton10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton10ActionPerformed
+    
+    int selectedRow = tblStockTransfers.getSelectedRow();
+
+    if (selectedRow == -1) {
+        JOptionPane.showMessageDialog(this,
+            "Please select a stock transfer to delete.");
+        return;
+    }
+
+    int modelRow =
+        tblStockTransfers.convertRowIndexToModel(selectedRow);
+
+    String transferNo = tblStockTransfers.getModel()
+        .getValueAt(modelRow, 0).toString();
+
+    int confirm = JOptionPane.showConfirmDialog(
+        this,
+        "Are you sure you want to delete transfer "
+        + transferNo + "?\nThis action cannot be undone.",
+        "Confirm Delete",
+        JOptionPane.YES_NO_OPTION,
+        JOptionPane.WARNING_MESSAGE
+    );
+
+    if (confirm != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    String deleteItems =
+        "DELETE FROM stock_transfer_items " +
+        "WHERE transfer_id = (SELECT transfer_id " +
+        "FROM stock_transfers WHERE transfer_no = ?)";
+
+    String deleteTransfer =
+        "DELETE FROM stock_transfers WHERE transfer_no = ?";
+
+    Connection conn = null;
+
+    try {
+        conn = DBConnection.getConnection();
+        conn.setAutoCommit(false);
+
+        try (PreparedStatement pstItems =
+                 conn.prepareStatement(deleteItems)) {
+
+            pstItems.setString(1, transferNo);
+            pstItems.executeUpdate();
+        }
+
+        try (PreparedStatement pstTransfer =
+                 conn.prepareStatement(deleteTransfer)) {
+
+            pstTransfer.setString(1, transferNo);
+
+            int deleted = pstTransfer.executeUpdate();
+
+            if (deleted == 0) {
+                throw new SQLException("Transfer record was not found.");
+            }
+        }
+
+        conn.commit();
+
+        JOptionPane.showMessageDialog(this,
+            "Stock transfer " + transferNo +
+            " deleted successfully!");
+
+        loadStockTransfers();
+        loadDraftTransfers();
+       
+        loadApprovedTransfers();
+        loadInTransitTransfers();
+        loadRejectedTransfers();
+        loadCompletedTransfers();
+
+    } catch (SQLException e) {
+
+        if (conn != null) {
+            try {
+                conn.rollback();
+            } catch (SQLException rollbackError) {
+                rollbackError.printStackTrace();
+            }
+        }
+
+        JOptionPane.showMessageDialog(this,
+            "Error deleting stock transfer: " + e.getMessage());
+
+    } finally {
+        if (conn != null) {
+            try {
+                conn.setAutoCommit(true);
+                conn.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+    }//GEN-LAST:event_jButton10ActionPerformed
+
+    private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton7ActionPerformed
+    int selectedRow = tblStockTransfers.getSelectedRow();
+
+    if (selectedRow == -1) {
+        JOptionPane.showMessageDialog(this,
+            "Please select a stock transfer first.");
+        return;
+    }
+
+    int modelRow =
+        tblStockTransfers.convertRowIndexToModel(selectedRow);
+
+    String transferNo = tblStockTransfers.getModel()
+        .getValueAt(modelRow, 0).toString();
+
+    showStockTransferPreview(transferNo);
+    }//GEN-LAST:event_jButton7ActionPerformed
+
+    private void btnSUPPLIERS1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSUPPLIERS1ActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_btnastocktransfer1ActionPerformed
+    }//GEN-LAST:event_btnSUPPLIERS1ActionPerformed
+
+    private void btnREPORTS1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnREPORTS1ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnREPORTS1ActionPerformed
+
+    private void btnusersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnusersActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnusersActionPerformed
+
+    private void btnSignoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSignoutActionPerformed
+
+    }//GEN-LAST:event_btnSignoutActionPerformed
+
+    private void btnstockdjustmentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnstockdjustmentActionPerformed
+
+    }//GEN-LAST:event_btnstockdjustmentActionPerformed
+
+    private void btngoodsreceivingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btngoodsreceivingActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btngoodsreceivingActionPerformed
+
+    private void btnstockissuanceActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnstockissuanceActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnstockissuanceActionPerformed
+
+    private void btnastocktransferActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnastocktransferActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnastocktransferActionPerformed
 
     /**
      * @param args the command line arguments
@@ -339,32 +1651,65 @@ public class StockTransfer extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnPRODUCTS2;
-    private javax.swing.JButton btnREPORTS2;
-    private javax.swing.JButton btnSUPPLIERS2;
-    private javax.swing.JButton btnSignout1;
-    private javax.swing.JButton btnastocktransfer1;
-    private javax.swing.JButton btndashboard1;
-    private javax.swing.JButton btngoodsreceiving1;
-    private javax.swing.JButton btnstockdjustment1;
-    private javax.swing.JButton btnstockissuance1;
-    private javax.swing.JButton btnusers1;
-    private javax.swing.JLabel clock1;
-    private javax.swing.JPanel datetimePanel1;
-    private javax.swing.JPanel jPanel1;
+    private javax.swing.JButton btnPRODUCTS1;
+    private javax.swing.JButton btnREPORTS1;
+    private javax.swing.JButton btnSUPPLIERS1;
+    private javax.swing.JButton btnSignout;
+    private javax.swing.JButton btnastocktransfer;
+    private javax.swing.JButton btndashboard;
+    private javax.swing.JButton btngoodsreceiving;
+    private javax.swing.JButton btnstockdjustment;
+    private javax.swing.JButton btnstockissuance;
+    private javax.swing.JButton btnusers;
+    private javax.swing.JLabel clock;
+    private javax.swing.JPanel datetimePanel;
+    private javax.swing.JButton editDraft;
+    private javax.swing.JButton jButton10;
+    private javax.swing.JButton jButton7;
+    private javax.swing.JButton jButton8;
+    private javax.swing.JButton jButton9;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
+    private javax.swing.JPanel jPanel6;
+    private javax.swing.JPanel jPanel7;
+    private javax.swing.JPanel jPanel8;
+    private javax.swing.JPanel jPanel9;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane10;
+    private javax.swing.JScrollPane jScrollPane11;
+    private javax.swing.JScrollPane jScrollPane12;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JScrollPane jScrollPane7;
+    private javax.swing.JScrollPane jScrollPane8;
     private javax.swing.JScrollPane jScrollPane9;
-    private javax.swing.JLabel lblClock1;
-    private javax.swing.JLabel lblDateTimeTitle1;
-    private javax.swing.JLabel lblSignedinas1;
-    private javax.swing.JLabel lblSubtitle10;
-    private javax.swing.JLabel lblSubtitle2;
-    private javax.swing.JLabel lblSubtitle7;
-    private javax.swing.JLabel lblSubtitle8;
-    private javax.swing.JLabel lblSubtitle9;
-    private javax.swing.JLabel lblTitle2;
-    private javax.swing.JLabel lblUsername1;
-    private javax.swing.JLabel lbldate1;
-    private javax.swing.JPanel sidebarPanel1;
-    private javax.swing.JTable tblmovements1;
+    private javax.swing.JSeparator jSeparator2;
+    private javax.swing.JTabbedPane jTabbedPane1;
+    private javax.swing.JLabel lblClock;
+    private javax.swing.JLabel lblDateTimeTitle;
+    private javax.swing.JLabel lblSignedinas;
+    private javax.swing.JLabel lblSubtitle1;
+    private javax.swing.JLabel lblSubtitle3;
+    private javax.swing.JLabel lblSubtitle4;
+    private javax.swing.JLabel lblSubtitle5;
+    private javax.swing.JLabel lblSubtitle6;
+    private javax.swing.JLabel lblTitle1;
+    private javax.swing.JLabel lblUsername;
+    private javax.swing.JLabel lbldate;
+    private javax.swing.JPanel sidebarPanel;
+    private javax.swing.JTable tblApprovedTransfers;
+    private javax.swing.JTable tblCompletedTransfers;
+    private javax.swing.JTable tblDraftTransfers;
+    private javax.swing.JTable tblInTransitTransfers;
+    private javax.swing.JTable tblPendingTransfers;
+    private javax.swing.JTable tblRejectedTransfers;
+    private javax.swing.JTable tblStockTransfers;
+    private javax.swing.JTable tblmovements;
     // End of variables declaration//GEN-END:variables
 }
