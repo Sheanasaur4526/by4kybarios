@@ -34,7 +34,7 @@ public LoginFrame() {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         lblBrand.setFont(new java.awt.Font("Sylfaen", 1, 24)); // NOI18N
-        lblBrand.setText("JMMS_Hardware");
+        lblBrand.setText("My0_Hardware");
         lblBrand.setAlignmentX(32.0F);
         lblBrand.setAlignmentY(26.0F);
 
@@ -49,7 +49,7 @@ public LoginFrame() {
 
         txtPassword.addActionListener(this::txtPasswordActionPerformed);
 
-        btnSignIn.setBackground(new java.awt.Color(51, 204, 255));
+        btnSignIn.setBackground(new java.awt.Color(255, 255, 102));
         btnSignIn.setText("SIGN IN");
         btnSignIn.addActionListener(this::btnSignInActionPerformed);
 
