@@ -165,6 +165,7 @@ public class MainFrame extends javax.swing.JFrame {
         btndashboard.setFocusPainted(false);
         btndashboard.setMargin(new java.awt.Insets(5, 12, 5, 5));
         btndashboard.setPreferredSize(new java.awt.Dimension(220, 40));
+        btndashboard.addActionListener(this::btndashboardActionPerformed);
 
         btnPRODUCTS.setText("PRODUCTS");
 
@@ -672,6 +673,10 @@ public class MainFrame extends javax.swing.JFrame {
     private void btnStockIn1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStockIn1ActionPerformed
         openStockMovement("IN");
     }//GEN-LAST:event_btnStockIn1ActionPerformed
+
+    private void btndashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btndashboardActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btndashboardActionPerformed
 
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> { new LoginFrame().setVisible(true); });
