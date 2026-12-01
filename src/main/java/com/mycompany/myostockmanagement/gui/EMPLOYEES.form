@@ -26,7 +26,7 @@
           <Group type="102" alignment="0" attributes="0">
               <EmptySpace max="-2" attributes="0"/>
               <Component id="sidebarPanel1" min="-2" pref="230" max="-2" attributes="0"/>
-              <EmptySpace pref="164" max="32767" attributes="0"/>
+              <EmptySpace pref="669" max="32767" attributes="0"/>
           </Group>
       </Group>
     </DimensionLayout>
@@ -180,7 +180,7 @@
         </Component>
         <Component class="javax.swing.JButton" name="btnusers1">
           <Properties>
-            <Property name="text" type="java.lang.String" value="USERS"/>
+            <Property name="text" type="java.lang.String" value="EMPLOYEES"/>
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnusers1ActionPerformed"/>

@@ -346,8 +346,10 @@ public class StockAdjustmentFrame extends javax.swing.JFrame {
         jLabel11.setFont(new java.awt.Font("Segoe UI", 1, 10)); // NOI18N
         jLabel11.setText("Stock Adjustment");
 
+        btnexport_stockadjstment.setBackground(new java.awt.Color(204, 0, 0));
         btnexport_stockadjstment.setText("Export");
 
+        btnnewstock_adjustment.setBackground(new java.awt.Color(0, 153, 255));
         btnnewstock_adjustment.setText("+ New Adjustment");
 
         javax.swing.GroupLayout stockadjustmentpanelLayout = new javax.swing.GroupLayout(stockadjustmentpanel);

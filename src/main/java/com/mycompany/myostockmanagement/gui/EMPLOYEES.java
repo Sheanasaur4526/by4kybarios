@@ -8,14 +8,14 @@ package com.mycompany.myostockmanagement.gui;
  *
  * @author maiu
  */
-public class USERS extends javax.swing.JFrame {
+public class EMPLOYEES extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(USERS.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(EMPLOYEES.class.getName());
 
     /**
      * Creates new form USERS
      */
-    public USERS() {
+    public EMPLOYEES() {
         initComponents();
     }
 
@@ -73,7 +73,7 @@ public class USERS extends javax.swing.JFrame {
         btnREPORTS2.setText("REPORTS");
         btnREPORTS2.addActionListener(this::btnREPORTS2ActionPerformed);
 
-        btnusers1.setText("USERS");
+        btnusers1.setText("EMPLOYEES");
         btnusers1.addActionListener(this::btnusers1ActionPerformed);
 
         btnSignout1.setText("SIGN OUT");
@@ -252,7 +252,7 @@ public class USERS extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(sidebarPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(164, Short.MAX_VALUE))
+                .addContainerGap(669, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -319,7 +319,7 @@ public class USERS extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new USERS().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new EMPLOYEES().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

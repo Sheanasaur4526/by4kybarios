@@ -832,11 +832,17 @@
         </Component>
         <Component class="javax.swing.JButton" name="btnexport_stockadjstment">
           <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="0" green="0" red="cc" type="rgb"/>
+            </Property>
             <Property name="text" type="java.lang.String" value="Export"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JButton" name="btnnewstock_adjustment">
           <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="ff" green="99" red="0" type="rgb"/>
+            </Property>
             <Property name="text" type="java.lang.String" value="+ New Adjustment"/>
           </Properties>
         </Component>
